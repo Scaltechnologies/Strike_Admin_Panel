@@ -20,6 +20,7 @@ import { isReportType } from '@/features/reports/utils/report-meta'
 import { isCouponsTab, type CouponsTab } from '@/features/coupons/utils/coupon-meta'
 import { isNotificationsTab, type NotificationsTab } from '@/features/notifications/utils/notify-meta'
 import { isProfileTab, type ProfileTab } from '@/features/profile/utils/profile-meta'
+import { isAdminDetailTab, isAdminsTab, type AdminDetailTab, type AdminsTab } from '@/features/admins/utils/admin-meta'
 import type { ReportType } from '@/features/reports/api/report-builder.api'
 
 const DashboardPage = lazy(() =>
@@ -422,10 +423,15 @@ const AdminsPage = lazy(() =>
   import('@/features/admins/AdminsPage').then((m) => ({ default: m.AdminsPage })),
 )
 
+const AdminDetailPage = lazy(() =>
+  import('@/features/admins/AdminDetailPage').then((m) => ({ default: m.AdminDetailPage })),
+)
+
 function AdminsRouteComponent() {
+  const { tab } = adminsRoute.useSearch()
   return (
     <RoleGuard roles={[ROLES.SUPER_ADMIN]}>
-      <AdminsPage />
+      <AdminsPage tab={tab} />
     </RoleGuard>
   )
 }
@@ -433,7 +439,29 @@ function AdminsRouteComponent() {
 export const adminsRoute = createRoute({
   getParentRoute: () => protectedGroupRoute,
   path: '/admins',
+  validateSearch: (search: Record<string, unknown>): { tab?: AdminsTab } => ({
+    tab: isAdminsTab(search.tab) ? search.tab : undefined,
+  }),
   component: AdminsRouteComponent,
+})
+
+function AdminDetailRouteComponent() {
+  const { adminId } = adminDetailRoute.useParams()
+  const { tab } = adminDetailRoute.useSearch()
+  return (
+    <RoleGuard roles={[ROLES.SUPER_ADMIN]}>
+      <AdminDetailPage key={adminId} adminId={Number(adminId)} tab={tab} />
+    </RoleGuard>
+  )
+}
+
+export const adminDetailRoute = createRoute({
+  getParentRoute: () => protectedGroupRoute,
+  path: '/admins/$adminId',
+  validateSearch: (search: Record<string, unknown>): { tab?: AdminDetailTab } => ({
+    tab: isAdminDetailTab(search.tab) ? search.tab : undefined,
+  }),
+  component: AdminDetailRouteComponent,
 })
 
 function ProfileRouteComponent() {

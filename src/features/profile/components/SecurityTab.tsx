@@ -12,24 +12,12 @@ import { apiErrorMessage } from '@/features/admins/hooks/useAdmins'
 import { describeDevice } from '@/features/audit-logs/utils/audit-display'
 import { formatDateTime, formatRelative } from '@/utils/helpers/date'
 import { useChangePassword, useMySignIns, useSignOutOthers, type MyOverview, type SignInRow } from '../api/profile.api'
-import { PASSWORD_RULES, passwordStrength, shortIp, type HealthCheck, type ProfileTab } from '../utils/profile-meta'
+import { PASSWORD_RULES, passwordStrength, shortIp, suggestPassword, type HealthCheck, type ProfileTab } from '../utils/profile-meta'
 import { HealthList, ScoreRing } from './ProfileOverview'
 
 const INPUT =
   'block w-full rounded-xl border border-border bg-background px-3.5 py-2.5 pr-10 text-sm placeholder:text-muted-foreground transition-shadow focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 disabled:opacity-60'
 
-/** 16 characters from an unambiguous alphabet, always with each kind of character. */
-function suggestPassword(): string {
-  const sets = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnopqrstuvwxyz', '23456789', '!@#$%&*?']
-  const all = sets.join('')
-  const pick = (s: string) => s[crypto.getRandomValues(new Uint32Array(1))[0] % s.length]
-  const chars = [...sets.map(pick), ...Array.from({ length: 12 }, () => pick(all))]
-  for (let i = chars.length - 1; i > 0; i--) {
-    const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1)
-    ;[chars[i], chars[j]] = [chars[j], chars[i]]
-  }
-  return chars.join('')
-}
 
 function PasswordInput({ id, value, onChange, placeholder, autoComplete, disabled, invalid }: {
   id: string; value: string; onChange: (v: string) => void; placeholder: string; autoComplete: string; disabled?: boolean; invalid?: boolean
@@ -129,7 +117,7 @@ function deviceIcon(ua: string | null) {
   return /android|ios|mobile/.test(d) ? Smartphone : /windows|mac|linux/.test(d) ? Laptop : MonitorSmartphone
 }
 
-function SignInHistory({ rows, loading }: { rows: SignInRow[]; loading: boolean }) {
+export function SignInHistory({ rows, loading, subtitle = "Every time someone signed in, or tried to, with your email" }: { rows: SignInRow[]; loading: boolean; subtitle?: string }) {
   const [filter, setFilter] = useState<'all' | 'failed'>('all')
   const devices = useMemo(() => {
     const map = new Map<string, { ua: string | null; ip: string | null; count: number; last: string }>()
@@ -147,7 +135,7 @@ function SignInHistory({ rows, loading }: { rows: SignInRow[]; loading: boolean 
   const latestOk = rows.find((r) => r.action === 'ADMIN_LOGIN')
 
   return (
-    <Panel title="Sign-in history" subtitle="Every time someone signed in, or tried to, with your email" icon={<Globe className="h-4 w-4" />}
+    <Panel title="Sign-in history" subtitle={subtitle} icon={<Globe className="h-4 w-4" />}
       action={
         <div className="flex rounded-lg border border-border p-0.5 text-xs font-medium">
           {(['all', 'failed'] as const).map((k) => (

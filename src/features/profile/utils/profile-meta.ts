@@ -33,7 +33,7 @@ const AREAS: Record<string, AreaMeta> = {
   SETTINGS: { label: 'Settings', icon: Settings, to: '/settings' },
   PAYMENT_GATEWAY_CONFIG: { label: 'Payment gateway', icon: KeyRound, to: '/api-keys' },
   API_KEY: { label: 'API keys', icon: KeyRound, to: '/api-keys' },
-  ADMIN: { label: 'Admins & my account', icon: ShieldCheck, to: '/admins' },
+  ADMIN: { label: 'Admin accounts', icon: ShieldCheck, to: '/admins' },
   BRANCH: { label: 'Branches', icon: Building2 },
   OTHER: { label: 'Other', icon: LayoutGrid },
 }
@@ -133,4 +133,16 @@ export function shortIp(ip: string | null | undefined): string {
   if (!ip) return 'Unknown network'
   if (ip === '0:0:0:0:0:0:0:1' || ip === '::1' || ip === '127.0.0.1') return 'local network'
   return ip
+}
+/** 16 characters from an unambiguous alphabet, always with each kind of character. */
+export function suggestPassword(): string {
+  const sets = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnopqrstuvwxyz', '23456789', '!@#$%&*?']
+  const all = sets.join('')
+  const pick = (s: string) => s[crypto.getRandomValues(new Uint32Array(1))[0] % s.length]
+  const chars = [...sets.map(pick), ...Array.from({ length: 12 }, () => pick(all))]
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1)
+    ;[chars[i], chars[j]] = [chars[j], chars[i]]
+  }
+  return chars.join('')
 }

@@ -73,9 +73,11 @@ export function ActivityLine({ row }: { row: MyActivityRow }) {
   )
 }
 
-export function ProfileOverview({ data, loading, days, onDays, health, go }: {
+export function ProfileOverview({ data, loading, days, onDays, health, go, other, sidePanel, onSeeAll }: {
   data?: MyOverview; loading: boolean; days: number; onDays: (d: number) => void
   health: { score: number; checks: HealthCheck[] }; go: (t: ProfileTab) => void
+  /** Set when a Super Admin looks at someone else: wording switches to their name. */
+  other?: string; sidePanel?: React.ReactNode; onSeeAll?: () => void
 }) {
   const a = data?.activity
   const s = data?.signIns
@@ -88,7 +90,7 @@ export function ProfileOverview({ data, loading, days, onDays, health, go }: {
   return (
     <motion.div variants={staggerContainer} initial="hidden" animate="show" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">What you’ve done in the admin panel. Only you can see this page.</p>
+        <p className="text-sm text-muted-foreground">{other ? `What ${other} has done in the admin panel.` : 'What you’ve done in the admin panel. Only you can see this page.'}</p>
         <div className="flex rounded-xl border border-border bg-card p-1 text-xs font-medium">
           {[7, 30, 90].map((d) => (
             <button key={d} type="button" onClick={() => onDays(d)}
@@ -101,7 +103,7 @@ export function ProfileOverview({ data, loading, days, onDays, health, go }: {
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiTile label="Changes I made" icon={Activity} tone="from-[#e01a00] to-[#ff6a00]" now={a?.actions} before={a?.actionsPrevious}
+        <KpiTile label={other ? "Changes made" : "Changes I made"} icon={Activity} tone="from-[#e01a00] to-[#ff6a00]" now={a?.actions} before={a?.actionsPrevious}
           spark={series.map((x) => x.actions)} loading={loading} hint={a ? `${a.actionsToday} today · ${a.allTime} all time` : undefined} onClick={() => go('activity')} />
         <KpiTile label="Days active" icon={CalendarCheck} tone="from-violet-500 to-fuchsia-600" now={a?.daysActive} loading={loading} hint={`of the last ${days} days`} />
         <KpiTile label="Sign-ins" icon={LogIn} tone="from-sky-400 to-indigo-600" now={s?.signIns} before={s?.signInsPrevious}
@@ -111,7 +113,7 @@ export function ProfileOverview({ data, loading, days, onDays, health, go }: {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
-        <Panel title="My activity by day" subtitle="Changes made (bars) and sign-ins (line)" icon={<Activity className="h-4 w-4" />} className="xl:col-span-2">
+        <Panel title={other ? "Activity by day" : "My activity by day"} subtitle="Changes made (bars) and sign-ins (line)" icon={<Activity className="h-4 w-4" />} className="xl:col-span-2">
           {loading ? <div className="h-64 animate-pulse rounded-xl bg-muted" /> : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -134,21 +136,23 @@ export function ProfileOverview({ data, loading, days, onDays, health, go }: {
           </div>
         </Panel>
 
-        <Panel title="Account safety" subtitle="Quick checks on your login" icon={<Trophy className="h-4 w-4" />}>
-          <div className="flex flex-col items-center gap-4">
-            <ScoreRing score={health.score} />
-            <div className="w-full"><HealthList checks={health.checks.filter((c) => !c.ok).slice(0, 2)} go={go} /></div>
-            {health.checks.every((c) => c.ok) && <p className="text-center text-sm text-muted-foreground">Everything looks good. Nice work.</p>}
-            <button type="button" onClick={() => go('security')} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">See all checks <ChevronRight className="h-3.5 w-3.5" /></button>
-          </div>
-        </Panel>
+        {sidePanel ?? (
+          <Panel title="Account safety" subtitle="Quick checks on your login" icon={<Trophy className="h-4 w-4" />}>
+            <div className="flex flex-col items-center gap-4">
+              <ScoreRing score={health.score} />
+              <div className="w-full"><HealthList checks={health.checks.filter((c) => !c.ok).slice(0, 2)} go={go} /></div>
+              {health.checks.every((c) => c.ok) && <p className="text-center text-sm text-muted-foreground">Everything looks good. Nice work.</p>}
+              <button type="button" onClick={() => go('security')} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">See all checks <ChevronRight className="h-3.5 w-3.5" /></button>
+            </div>
+          </Panel>
+        )}
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
-        <DonutCard title="Where I work" subtitle="Changes by area" icon={<PieIcon className="h-4 w-4" />} loading={loading}
+        <DonutCard title={other ? "Where they work" : "Where I work"} subtitle="Changes by area" icon={<PieIcon className="h-4 w-4" />} loading={loading}
           rows={(data?.areas ?? []).map((r, i) => ({ name: areaMeta(r.area).label, value: Number(r.count), color: SERIES[i % SERIES.length] }))} />
 
-        <Panel title="What I do most" subtitle={`Top actions in ${days} days`} icon={<Trophy className="h-4 w-4" />}>
+        <Panel title={other ? "What they do most" : "What I do most"} subtitle={`Top actions in ${days} days`} icon={<Trophy className="h-4 w-4" />}>
           {loading ? <div className="h-48 animate-pulse rounded-xl bg-muted" /> : !data?.topActions.length ? (
             <p className="flex h-40 items-center justify-center text-sm text-muted-foreground">No changes in this period</p>
           ) : (
@@ -172,7 +176,7 @@ export function ProfileOverview({ data, loading, days, onDays, health, go }: {
           )}
         </Panel>
 
-        <Panel title="When I work" subtitle={busiest >= 0 && hours[busiest] > 0 ? `Busiest around ${hourLabel(busiest)} (India time)` : 'Changes by hour of day'} icon={<Clock3 className="h-4 w-4" />}>
+        <Panel title={other ? "When they work" : "When I work"} subtitle={busiest >= 0 && hours[busiest] > 0 ? `Busiest around ${hourLabel(busiest)} (India time)` : 'Changes by hour of day'} icon={<Clock3 className="h-4 w-4" />}>
           {loading ? <div className="h-48 animate-pulse rounded-xl bg-muted" /> : (
             <div>
               <div className="flex h-36 items-end gap-[3px]">
@@ -195,10 +199,12 @@ export function ProfileOverview({ data, loading, days, onDays, health, go }: {
         </Panel>
       </div>
 
-      <Panel title="Latest changes" subtitle="The last things you did" icon={<History className="h-4 w-4" />}
-        action={<Link to="/profile" search={{ tab: 'activity' }} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">See everything <ChevronRight className="h-3.5 w-3.5" /></Link>}>
+      <Panel title="Latest changes" subtitle={other ? `The last things ${other} did` : "The last things you did"} icon={<History className="h-4 w-4" />}
+        action={onSeeAll
+          ? <button type="button" onClick={onSeeAll} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">See everything <ChevronRight className="h-3.5 w-3.5" /></button>
+          : <Link to="/profile" search={{ tab: 'activity' }} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">See everything <ChevronRight className="h-3.5 w-3.5" /></Link>}>
         {loading ? <div className="h-40 animate-pulse rounded-xl bg-muted" /> : !data?.recent.length ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">Nothing yet. Changes you make in the panel will show up here.</p>
+          <p className="py-8 text-center text-sm text-muted-foreground">{other ? 'Nothing yet.' : 'Nothing yet. Changes you make in the panel will show up here.'}</p>
         ) : (
           <div className="divide-y divide-border">{data.recent.map((r) => <ActivityLine key={r.id} row={r} />)}</div>
         )}

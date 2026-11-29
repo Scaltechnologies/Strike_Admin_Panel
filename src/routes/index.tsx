@@ -36,6 +36,7 @@ import {
   apiKeysRoute,
   profileRoute,
   adminsRoute,
+  adminDetailRoute,
 } from './protected-routes'
 
 const routeTree = rootRoute.addChildren([
@@ -72,6 +73,7 @@ const routeTree = rootRoute.addChildren([
     apiKeysRoute,
     profileRoute,
     adminsRoute,
+    adminDetailRoute,
   ]),
   unauthorizedRoute,
 ])

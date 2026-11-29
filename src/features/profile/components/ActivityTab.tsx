@@ -66,7 +66,7 @@ function Row({ row }: { row: MyActivityRow }) {
   )
 }
 
-export function ActivityTab({ areas }: { areas: { area: string; count: number }[] }) {
+export function ActivityTab({ areas, adminId, title = "My activity", emptyText = "Changes you make in the panel will show up here." }: { areas: { area: string; count: number }[]; adminId?: number; title?: string; emptyText?: string }) {
   const [text, setText] = useState('')
   const [q, setQ] = useState('')
   const [area, setArea] = useState<string>()
@@ -78,7 +78,7 @@ export function ActivityTab({ areas }: { areas: { area: string; count: number }[
     return () => window.clearTimeout(t)
   }, [text])
 
-  const activity = useMyActivity({ page, size: 25, q, area, failedOnly })
+  const activity = useMyActivity({ page, size: 25, q, area, failedOnly }, adminId)
   const rows = useMemo(() => activity.data?.content ?? [], [activity.data])
   const total = activity.data?.totalElements ?? 0
   const pages = activity.data?.totalPages ?? 0
@@ -95,12 +95,12 @@ export function ActivityTab({ areas }: { areas: { area: string; count: number }[
   const filtered = !!(q || area || failedOnly)
 
   return (
-    <Panel title="My activity" subtitle={activity.isLoading ? 'Loading…' : `${total.toLocaleString('en-IN')} change${total === 1 ? '' : 's'}${filtered ? ' match' : ' in total'}`} icon={<History className="h-4 w-4" />}>
+    <Panel title={title} subtitle={activity.isLoading ? 'Loading…' : `${total.toLocaleString('en-IN')} change${total === 1 ? '' : 's'}${filtered ? ' match' : ' in total'}`} icon={<History className="h-4 w-4" />}>
       <div className="mb-4 flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[220px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Search what you did, e.g. “approved” or “banner”"
+            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Search, e.g. “approved” or “banner”"
               className="w-full rounded-xl border border-border bg-background py-2 pl-9 pr-9 text-sm focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15" />
             {text && <button type="button" onClick={() => setText('')} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>}
           </div>
@@ -133,7 +133,7 @@ export function ActivityTab({ areas }: { areas: { area: string; count: number }[
           <div className="py-14 text-center">
             <History className="mx-auto h-10 w-10 text-muted-foreground/40" />
             <p className="mt-3 text-sm font-medium text-foreground">{filtered ? 'Nothing matches' : 'Nothing yet'}</p>
-            <p className="text-xs text-muted-foreground">{filtered ? 'Try a different word or area.' : 'Changes you make in the panel will show up here.'}</p>
+            <p className="text-xs text-muted-foreground">{filtered ? 'Try a different word or area.' : emptyText}</p>
           </div>
         ) : (
           <div className={cn('space-y-4 transition-opacity', activity.isFetching && 'opacity-60')}>

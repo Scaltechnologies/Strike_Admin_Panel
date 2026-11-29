@@ -30,6 +30,7 @@ export function useCreateAdmin() {
     onSuccess: (admin) => {
       toast.success(`Admin login created for ${admin.email}.`)
       void qc.invalidateQueries({ queryKey: QUERY_KEY })
+      void qc.invalidateQueries({ queryKey: ['admin-team'] })
     },
     onError: (err) => toast.error(apiErrorMessage(err, 'Failed to create admin.')),
   })
@@ -43,6 +44,7 @@ export function useUpdateAdmin() {
     onSuccess: () => {
       toast.success('Admin updated.')
       void qc.invalidateQueries({ queryKey: QUERY_KEY })
+      void qc.invalidateQueries({ queryKey: ['admin-team'] })
     },
     onError: (err) => toast.error(apiErrorMessage(err, 'Failed to update admin.')),
   })
@@ -66,6 +68,7 @@ export function useSetAdminActive() {
     onSuccess: (admin) => {
       toast.success(admin.active ? 'Admin enabled.' : 'Admin disabled. They can no longer sign in.')
       void qc.invalidateQueries({ queryKey: QUERY_KEY })
+      void qc.invalidateQueries({ queryKey: ['admin-team'] })
     },
     onError: (err) => toast.error(apiErrorMessage(err, 'Failed to change admin status.')),
   })

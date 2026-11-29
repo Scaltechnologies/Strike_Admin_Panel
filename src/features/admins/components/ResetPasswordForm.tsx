@@ -1,34 +1,18 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Eye, EyeOff, X } from 'lucide-react'
-import { toast } from 'sonner'
-import { cn } from '@/lib/utils'
+import { Info, KeyRound, X } from 'lucide-react'
 import { useResetAdminPassword } from '../hooks/useAdmins'
 import type { AdminAccount } from '../types/admin.types'
+import { PasswordMaker } from './PasswordMaker'
 
 interface ResetPasswordFormProps {
-  target: AdminAccount | null
+  target: Pick<AdminAccount, 'id' | 'name' | 'email'> | null
   onClose: () => void
 }
 
-const inputCls =
-  'block w-full rounded-lg border border-border bg-background px-3 py-2 pr-10 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-60'
-
 export function ResetPasswordForm({ target, onClose }: ResetPasswordFormProps) {
   const [password, setPassword] = useState('')
-  const [confirm, setConfirm] = useState('')
-  const [show, setShow] = useState(false)
   const { mutate: reset, isPending } = useResetAdminPassword()
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (!target) return
-    if (password !== confirm) {
-      toast.error('The two passwords do not match.')
-      return
-    }
-    reset({ id: target.id, newPassword: password }, { onSuccess: onClose })
-  }
 
   return (
     <AnimatePresence>
@@ -38,56 +22,37 @@ export function ResetPasswordForm({ target, onClose }: ResetPasswordFormProps) {
             className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm" onClick={onClose} aria-hidden />
           <motion.aside initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 280 }}
-            className="fixed right-0 top-0 z-50 flex h-full w-full max-w-sm flex-col border-l border-border bg-card shadow-2xl"
-            role="dialog" aria-modal="true" aria-labelledby="reset-pw-title"
-          >
-            <div className="flex items-center justify-between border-b border-border px-5 py-4">
-              <div className="min-w-0">
-                <h2 id="reset-pw-title" className="text-base font-semibold text-foreground">Set New Password</h2>
-                <p className="truncate text-xs text-muted-foreground">{target.email}</p>
+            className="fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col border-l border-border bg-card shadow-2xl"
+            role="dialog" aria-modal="true" aria-labelledby="reset-pw-title">
+            <div className="flex items-center gap-3 border-b border-border px-5 py-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#e01a00] to-[#ff6a00] text-white"><KeyRound className="h-5 w-5" /></span>
+              <div className="min-w-0 flex-1">
+                <h2 id="reset-pw-title" className="text-base font-semibold text-foreground">Set a new password</h2>
+                <p className="truncate text-xs text-muted-foreground">{target.name} · {target.email}</p>
               </div>
-              <button onClick={onClose} aria-label="Close"
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground">
-                <X className="h-4 w-4" />
-              </button>
+              <button type="button" onClick={onClose} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"><X className="h-4 w-4" /></button>
             </div>
 
-            <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-y-auto p-5">
-              <div className="flex-1 space-y-4">
-                {(['new', 'confirm'] as const).map((which) => (
-                  <div key={which}>
-                    <label htmlFor={`reset-${which}`} className="mb-1.5 block text-xs font-medium text-muted-foreground">
-                      {which === 'new' ? 'New Password' : 'Confirm New Password'} <span className="text-destructive">*</span>
-                    </label>
-                    <div className="relative">
-                      <input id={`reset-${which}`} type={show ? 'text' : 'password'} className={cn(inputCls)}
-                        value={which === 'new' ? password : confirm}
-                        onChange={(e) => (which === 'new' ? setPassword : setConfirm)(e.target.value)}
-                        required minLength={8} maxLength={100} autoComplete="new-password"
-                        placeholder="At least 8 characters" disabled={isPending} />
-                      {which === 'new' && (
-                        <button type="button" onClick={() => setShow((v) => !v)}
-                          aria-label={show ? 'Hide passwords' : 'Show passwords'}
-                          className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground">
-                          {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-                <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
-                  They&apos;ll be signed out within an hour and must sign in again with this password.
-                </p>
+            <form className="flex flex-1 flex-col overflow-y-auto" onSubmit={(e) => {
+              e.preventDefault()
+              reset({ id: target.id, newPassword: password }, { onSuccess: onClose })
+            }}>
+              <div className="flex-1 space-y-4 p-5">
+                <PasswordMaker id="reset-new" label="New password" value={password} onChange={setPassword} disabled={isPending} />
+                <div className="flex gap-2.5 rounded-xl bg-muted/50 p-3 text-xs text-muted-foreground">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0" />
+                  <ul className="space-y-1">
+                    <li>{target.name} is signed out on every device straight away.</li>
+                    <li>They get an in-app notice that a Super Admin changed it.</li>
+                    <li>Ask them to change it to their own from their Profile.</li>
+                  </ul>
+                </div>
               </div>
-
-              <div className="mt-4 flex gap-2 border-t border-border pt-4">
-                <button type="button" onClick={onClose} disabled={isPending}
-                  className="flex-1 rounded-lg border border-border bg-muted px-4 py-2.5 text-sm font-medium text-foreground hover:bg-muted/80 disabled:opacity-60">
-                  Cancel
-                </button>
-                <button type="submit" disabled={isPending}
-                  className="flex-1 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60">
-                  {isPending ? 'Saving…' : 'Set Password'}
+              <div className="flex gap-2 border-t border-border p-4">
+                <button type="button" onClick={onClose} disabled={isPending} className="flex-1 rounded-xl border border-border px-4 py-2.5 text-sm font-medium hover:bg-muted disabled:opacity-60">Cancel</button>
+                <button type="submit" disabled={isPending || password.length < 8}
+                  className="flex-1 rounded-xl bg-gradient-to-r from-[#e01a00] to-[#ff6a00] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
+                  {isPending ? 'Saving…' : 'Set password'}
                 </button>
               </div>
             </form>

@@ -78,17 +78,23 @@ export const useMyOverview = (days: number) =>
     staleTime: 30_000,
   })
 
-export const useMyActivity = (f: ActivityFilters) =>
+/** Your own data, or (Super Admins) another admin's when `adminId` is given. */
+const baseFor = (adminId?: number) => (adminId != null ? `/api/admin/auth/admins/${adminId}` : BASE)
+
+export const useMyActivity = (f: ActivityFilters, adminId?: number) =>
   useQuery({
-    queryKey: profileKeys.activity(f),
-    queryFn: () => axiosInstance.get<{ content: MyActivityRow[]; totalElements: number; totalPages: number; page: number }>(`${BASE}/activity`, {
+    queryKey: [...profileKeys.activity(f), adminId ?? 'me'],
+    queryFn: () => axiosInstance.get<{ content: MyActivityRow[]; totalElements: number; totalPages: number; page: number }>(`${baseFor(adminId)}/activity`, {
       params: { page: f.page, size: f.size ?? 25, q: f.q || undefined, area: f.area || undefined, failedOnly: f.failedOnly || undefined },
     }).then((r) => r.data),
     placeholderData: keepPreviousData,
   })
 
-export const useMySignIns = () =>
-  useQuery({ queryKey: profileKeys.signIns, queryFn: () => axiosInstance.get<SignInRow[]>(`${BASE}/sign-ins`, { params: { limit: 40 } }).then((r) => r.data) })
+export const useMySignIns = (adminId?: number) =>
+  useQuery({
+    queryKey: [...profileKeys.signIns, adminId ?? 'me'],
+    queryFn: () => axiosInstance.get<SignInRow[]>(`${baseFor(adminId)}/sign-ins`, { params: { limit: 40 } }).then((r) => r.data),
+  })
 
 /** Swap in the token pair the server issued after ending every other session. */
 function adoptSession(s: FreshSession) {
