@@ -120,7 +120,7 @@ export function UserHero({ userId, details, spent }: { userId: number; details?:
       </motion.section>
 
       <ConfirmationDialog open={confirm === 'ban'} title="Ban customer" confirmLabel="Ban" variant="destructive" isLoading={ban.isPending}
-        description={`Ban ${name}? They won't be able to sign in or use their cards until unbanned.`} onConfirm={run} onCancel={() => setConfirm(null)} />
+        description={`Ban ${name}? They're signed out of the app on every device within seconds, can't sign in again, and stores can't redeem their cards. You can unban them any time.`} onConfirm={run} onCancel={() => setConfirm(null)} />
       <ConfirmationDialog open={confirm === 'unban'} title="Unban customer" confirmLabel="Unban" isLoading={unban.isPending}
         description={`Unban ${name}? They'll be able to sign in again.`} onConfirm={run} onCancel={() => setConfirm(null)} />
     </>

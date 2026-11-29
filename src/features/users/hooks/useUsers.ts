@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { usersApi } from '../api/users.api'
+import { apiErrorMessage } from '@/features/admins/hooks/useAdmins'
 
 export const USER_QUERY_KEYS = {
   all: ['users'] as const,
@@ -71,12 +72,12 @@ export function useBanUser() {
     mutationFn: (userId: number) => usersApi.ban(userId),
     meta: { suppressError: true },
     onSuccess: (_data, userId) => {
-      toast.success('User has been banned successfully.')
+      toast.success('Customer banned. They’re signed out on every device and their cards can’t be used.')
       void queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.all })
       void queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.detail(userId) })
     },
-    onError: () => {
-      toast.error('Failed to ban user. Please try again.')
+    onError: (err) => {
+      toast.error(apiErrorMessage(err, 'Couldn’t ban the customer. Please try again.'))
     },
   })
 }
@@ -87,12 +88,12 @@ export function useUnbanUser() {
     mutationFn: (userId: number) => usersApi.unban(userId),
     meta: { suppressError: true },
     onSuccess: (_data, userId) => {
-      toast.success('User has been unbanned successfully.')
+      toast.success('Customer unbanned. They can sign in again.')
       void queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.all })
       void queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.detail(userId) })
     },
-    onError: () => {
-      toast.error('Failed to unban user. Please try again.')
+    onError: (err) => {
+      toast.error(apiErrorMessage(err, 'Couldn’t unban the customer. Please try again.'))
     },
   })
 }
