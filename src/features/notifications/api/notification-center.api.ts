@@ -77,8 +77,19 @@ export interface AudienceCount { kind: AudienceKind; people: number; withPush: n
 /** For STORE searches `devices` carries the store's customer count and `mobile` its address. */
 export interface PersonHit { id: number; name: string | null; mobile: string | null; devices: number }
 
+/** Uploads a picture for a push; returns the stored path to send with it. */
+export const uploadPushImage = (file: File) => {
+  const form = new FormData()
+  form.append('file', file)
+  return axiosInstance.post<{ path: string; imageUrl: string }>(`${BASE}/upload-image`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  }).then((r) => r.data.path)
+}
+
 export interface SendResult {
   people: number
+  imageUrl?: string | null
+  personal?: boolean
   push?: { sent: number; failed: number; total: number }
   inApp?: { sent: number; failed: number; total: number }
 }
@@ -161,7 +172,7 @@ export function usePeople(kind: 'USER' | 'VENDOR' | 'STORE', q: string, enabled:
 export function useSend() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (body: { audience: AudienceKind; storeId?: number; recipientId?: number; channels: ('PUSH' | 'IN_APP')[]; title: string; message: string }) =>
+    mutationFn: (body: { audience: AudienceKind; storeId?: number; recipientId?: number; channels: ('PUSH' | 'IN_APP')[]; title: string; message: string; imageUrl?: string }) =>
       axiosInstance.post<SendResult>(`${BASE}/send`, body).then((r) => r.data),
     meta: { suppressError: true },
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['notifications'] }),

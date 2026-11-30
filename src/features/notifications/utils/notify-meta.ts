@@ -108,6 +108,8 @@ export function failText(reason: string | null | undefined): string {
 }
 
 export const QUICK_STARTS: { label: string; title: string; message: string }[] = [
+  { label: '☀️ Good morning', title: 'Good morning {name}! ☀️', message: 'Start your day with something tasty — your Strike card is ready when you are.' },
+  { label: '🎁 Just for you', title: '{name}, this one’s just for you 🎁', message: 'We picked a deal we think you’ll love. Tap to see it before it’s gone.' },
   { label: 'New offer', title: 'New offer just for you 🎉', message: 'Save more on your favourite stores this week. Open Strike to see what’s new.' },
   { label: 'Weekend', title: 'Your weekend treat is waiting', message: 'Use your Strike card at any partner store this weekend.' },
   { label: 'Card expiring', title: 'Your card balance is about to expire', message: 'Use your remaining balance before it expires — your favourite store is waiting.' },

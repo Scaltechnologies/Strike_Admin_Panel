@@ -1,10 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { AlertTriangle, BellRing, Check, CheckCircle2, Inbox, Loader2, Search, Send, Smartphone, Sparkles, Store, User, Users, X } from 'lucide-react'
+import { AlertTriangle, BellRing, Check, CheckCircle2, Image as ImageIcon, Inbox, Loader2, Search, Send, Smartphone, Sparkles, Store, User, UserRound, Users, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ConfirmationDialog } from '@/components/common/ConfirmationDialog'
-import { apiMessage, useAudiences, usePeople, useSend, type AudienceKind, type PersonHit, type SendResult } from '../../api/notification-center.api'
+import { apiMessage, uploadPushImage, useAudiences, usePeople, useSend, type AudienceKind, type PersonHit, type SendResult } from '../../api/notification-center.api'
 import { AUDIENCES, QUICK_STARTS } from '../../utils/notify-meta'
+import { NAME_TOKEN, fillName, firstNameOf, hasName, insertAtCaret } from '../../utils/personalize'
+import { PushImagePicker, type PushPicture } from './PushImagePicker'
+
+/** Small "+ Name" button that drops {name} where the cursor is. */
+export function NameButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} title="Each person sees their own first name here"
+      className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary hover:bg-primary/15">
+      <UserRound className="h-3 w-3" />+ Name
+    </button>
+  )
+}
 
 const ORDER: AudienceKind[] = ['ALL_CUSTOMERS', 'ACTIVE_CARD', 'NO_CARD', 'EXPIRING_SOON', 'INACTIVE_30', 'STORE_CUSTOMERS', 'ONE_CUSTOMER', 'ALL_VENDORS', 'ONE_VENDOR']
 
@@ -53,7 +65,7 @@ function Picker({ kind, picked, onPick }: { kind: 'USER' | 'VENDOR' | 'STORE'; p
   )
 }
 
-function PushPreview({ title, message }: { title: string; message: string }) {
+function PushPreview({ title, message, image }: { title: string; message: string; image?: string }) {
   return (
     <div className="rounded-[26px] bg-gradient-to-b from-indigo-900 via-purple-900 to-zinc-900 p-3 pt-6 shadow-xl">
       <p className="mb-3 text-center text-3xl font-light text-white/90">9:41</p>
@@ -63,6 +75,7 @@ function PushPreview({ title, message }: { title: string; message: string }) {
         </div>
         <p className="truncate text-[13px] font-semibold text-zinc-900 dark:text-white">{title || 'Your title'}</p>
         <p className="line-clamp-3 text-[12px] leading-snug text-zinc-700 dark:text-zinc-300">{message || 'Your message shows here.'}</p>
+        {image && <motion.img layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} src={image} alt="" className="mt-2 aspect-[2/1] w-full rounded-lg object-cover" />}
       </motion.div>
     </div>
   )
@@ -100,8 +113,23 @@ export function Composer() {
   const [confirm, setConfirm] = useState(false)
   const [result, setResult] = useState<SendResult | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [picture, setPicture] = useState<PushPicture | null>(null)
+  const titleRef = useRef<HTMLInputElement>(null)
+  const messageRef = useRef<HTMLTextAreaElement>(null)
   const audiences = useAudiences(kind === 'STORE_CUSTOMERS' ? store?.id : undefined)
   const send = useSend()
+
+  const addName = (which: 'title' | 'message') => {
+    const el = which === 'title' ? titleRef.current : messageRef.current
+    const { next, caret } = insertAtCaret(el, which === 'title' ? title : message, NAME_TOKEN, which === 'title' ? 65 : 240)
+    if (which === 'title') setTitle(next); else setMessage(next)
+    requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(caret, caret) })
+  }
+  const personal = hasName(title, message)
+  // Preview with a real first name when one person is picked, else an example.
+  const sampleName = firstNameOf(person?.name) ?? 'Nikhil'
+  const shownTitle = fillName(title, sampleName)
+  const shownMessage = fillName(message, sampleName)
 
   const count = audiences.data?.find((a) => a.kind === kind)
   const single = kind === 'ONE_CUSTOMER' || kind === 'ONE_VENDOR'
@@ -114,7 +142,7 @@ export function Composer() {
   const doSend = () => {
     setError(null)
     send.mutate(
-      { audience: kind, storeId: store?.id, recipientId: person?.id, channels: [...(push ? ['PUSH' as const] : []), ...(inApp ? ['IN_APP' as const] : [])], title: title.trim(), message: message.trim() },
+      { audience: kind, storeId: store?.id, recipientId: person?.id, channels: [...(push ? ['PUSH' as const] : []), ...(inApp ? ['IN_APP' as const] : [])], title: title.trim(), message: message.trim(), imageUrl: push ? picture?.path : undefined },
       { onSuccess: (r) => { setResult(r); setConfirm(false) }, onError: (e) => { setError(apiMessage(e, "Couldn't send it.")); setConfirm(false) } },
     )
   }
@@ -176,16 +204,39 @@ export function Composer() {
               ))}
             </div>
           </div>
-          <label className="block">
-            <span className="mb-1 flex justify-between text-xs font-medium text-muted-foreground">Title <span className={cn('tabular-nums', title.length > 50 && 'text-amber-600', title.length > 65 && 'text-red-600')}>{title.length}/65</span></span>
-            <input value={title} maxLength={65} onChange={(e) => setTitle(e.target.value)} placeholder="Short and clear — e.g. New offer just for you"
+          <div className="block">
+            <span className="mb-1 flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
+              <span className="flex items-center gap-2">Title <NameButton onClick={() => addName('title')} /></span>
+              <span className={cn('tabular-nums', title.length > 50 && 'text-amber-600', title.length > 65 && 'text-red-600')}>{title.length}/65</span>
+            </span>
+            <input ref={titleRef} aria-label="Title" value={title} maxLength={65} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Good morning {name}! ☀️"
               className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" />
-          </label>
-          <label className="mt-3 block">
-            <span className="mb-1 flex justify-between text-xs font-medium text-muted-foreground">Message <span className={cn('tabular-nums', message.length > 200 && 'text-amber-600')}>{message.length}/240</span></span>
-            <textarea rows={3} value={message} maxLength={240} onChange={(e) => setMessage(e.target.value)} placeholder="One or two sentences. Phones show about 2 lines in a push."
+          </div>
+          <div className="mt-3 block">
+            <span className="mb-1 flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
+              <span className="flex items-center gap-2">Message <NameButton onClick={() => addName('message')} /></span>
+              <span className={cn('tabular-nums', message.length > 200 && 'text-amber-600')}>{message.length}/240</span>
+            </span>
+            <textarea ref={messageRef} aria-label="Message" rows={3} value={message} maxLength={240} onChange={(e) => setMessage(e.target.value)} placeholder="One or two sentences. Phones show about 2 lines in a push."
               className="w-full resize-none rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" />
-          </label>
+          </div>
+          <AnimatePresence initial={false}>
+            {personal && (
+              <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
+                className="mt-2 flex items-start gap-2 overflow-hidden rounded-lg bg-primary/[0.06] px-3 py-2 text-xs text-foreground/80">
+                <UserRound className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                <span>Each {recipientWord} sees their own first name where it says <b>{NAME_TOKEN}</b> — e.g. “{fillName(title || message, sampleName)}”. Anyone without a name gets “{fillName(title || message, null)}”.</span>
+              </motion.p>
+            )}
+          </AnimatePresence>
+          <AnimatePresence initial={false}>
+            {push && (
+              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="mt-4 overflow-hidden">
+                <p className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><ImageIcon className="h-3.5 w-3.5" /> Picture for the push</p>
+                <PushImagePicker value={picture} onChange={setPicture} upload={uploadPushImage} />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
 
         <AnimatePresence>
@@ -199,7 +250,10 @@ export function Composer() {
                   {result.push && `Push: ${result.push.sent} delivered${result.push.failed ? `, ${result.push.failed} couldn’t be reached (no phone with notifications on)` : ''}. `}
                   {result.inApp && `In-app: ${result.inApp.total === 1 && !single && (kind === 'ALL_CUSTOMERS' || kind === 'ALL_VENDORS') ? 'posted to everyone’s inbox' : `${result.inApp.sent} inbox${result.inApp.sent === 1 ? '' : 'es'}`}.`}
                 </p>
-                <button type="button" onClick={() => { setResult(null); setTitle(''); setMessage('') }} className="mt-1 text-xs font-medium text-primary hover:underline">Write another</button>
+                {(result.personal || result.imageUrl) && (
+                  <p className="text-muted-foreground">{[result.personal && 'Each one has their own name', result.imageUrl && 'the push carries your picture'].filter(Boolean).join(' · ')}.</p>
+                )}
+                <button type="button" onClick={() => { setResult(null); setTitle(''); setMessage(''); setPicture(null) }} className="mt-1 text-xs font-medium text-primary hover:underline">Write another</button>
               </div>
             </motion.div>
           )}
@@ -211,8 +265,9 @@ export function Composer() {
         <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Preview</p>
           <div className="flex flex-col gap-4">
-            {push && <PushPreview title={title} message={message} />}
-            {inApp && <InAppPreview title={title} message={message} />}
+            {personal && <p className="-mb-1 text-center text-[11px] text-muted-foreground">Shown as {sampleName} would see it</p>}
+            {push && <PushPreview title={shownTitle} message={shownMessage} image={picture?.preview} />}
+            {inApp && <InAppPreview title={shownTitle} message={shownMessage} />}
             {!push && !inApp && <p className="py-8 text-center text-sm text-muted-foreground">Choose push, in-app or both.</p>}
           </div>
         </div>
@@ -227,7 +282,7 @@ export function Composer() {
       </aside>
 
       <ConfirmationDialog open={confirm} title={`Send to ${people.toLocaleString('en-IN')} ${recipientWord}${people === 1 ? '' : 's'}?`}
-        description={`“${title.trim()}” goes out ${push && inApp ? 'as a push and an in-app message' : push ? 'as a push' : 'as an in-app message'} straight away. This can’t be taken back.`}
+        description={`“${shownTitle.trim()}” goes out ${push && inApp ? 'as a push and an in-app message' : push ? 'as a push' : 'as an in-app message'}${push && picture ? ' with your picture' : ''} straight away.${personal ? ` Each ${recipientWord} sees their own name.` : ''} This can’t be taken back.`}
         confirmLabel="Send now" isLoading={send.isPending} onConfirm={doSend} onCancel={() => setConfirm(false)} />
     </div>
   )

@@ -77,8 +77,8 @@ export interface BannerPushResult { title: string; message: string; imageUrl: st
 /** Sends the banner to every customer as a push with its picture. */
 export function useBannerPush() {
   return useMutation({
-    mutationFn: ({ id, title, message }: { id: number; title: string; message: string }) =>
-      axiosInstance.post<BannerPushResult>(`${BASE}/${id}/push`, { title, message }).then((r) => r.data),
+    mutationFn: ({ id, title, message, imageUrl }: { id: number; title: string; message: string; imageUrl?: string }) =>
+      axiosInstance.post<BannerPushResult>(`${BASE}/${id}/push`, { title, message, imageUrl }).then((r) => r.data),
     meta: { suppressError: true },
   })
 }

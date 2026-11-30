@@ -1,11 +1,17 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { BellRing, CheckCircle2, Info, Loader2, Send, Smartphone, Sparkles } from 'lucide-react'
+import { BellRing, CheckCircle2, Image as ImageIcon, Info, Loader2, Send, Smartphone, Sparkles, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
+import { NameButton } from '@/features/notifications/components/center/Composer'
+import { PushImagePicker, type PushPicture } from '@/features/notifications/components/center/PushImagePicker'
+import { NAME_TOKEN, fillName, hasName, insertAtCaret } from '@/features/notifications/utils/personalize'
 import { apiMessage, useBannerPush } from '../api/banner-studio.api'
+import { bannersApi } from '../api/banners.api'
 import type { BannerResponse } from '../types/banner.types'
+
+const SAMPLE_NAME = 'Nikhil'
 
 const TITLE_MAX = 65
 const TEXT_MAX = 240
@@ -81,7 +87,17 @@ function ComposerBody({ banner, onClose }: { banner: BannerResponse; onClose: ()
   const [style, setStyle] = useState<string | null>(null)
   const [phone, setPhone] = useState<'android' | 'iphone'>('android')
   const [sent, setSent] = useState(false)
+  const [picture, setPicture] = useState<PushPicture | null>(null)
+  const titleRef = useRef<HTMLInputElement>(null)
+  const textRef = useRef<HTMLTextAreaElement>(null)
   const push = useBannerPush()
+
+  const addName = (which: 'title' | 'text') => {
+    const el = which === 'title' ? titleRef.current : textRef.current
+    const { next, caret } = insertAtCaret(el, which === 'title' ? title : text, NAME_TOKEN, which === 'title' ? TITLE_MAX : TEXT_MAX)
+    if (which === 'title') { setTitle(next); setStyle(null) } else setText(next)
+    requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(caret, caret) })
+  }
 
   const applyStyle = (id: string) => {
     const s = STYLES.find((x) => x.id === id)!
@@ -101,7 +117,12 @@ function ComposerBody({ banner, onClose }: { banner: BannerResponse; onClose: ()
   const blocked = !banner.isActive ? 'Switch the banner on first, so customers who tap the push can see it.'
     : banner.vendorId ? 'Store banners can’t be sent to every customer.' : null
 
-  const send = () => push.mutate({ id: banner.id, title: t, message: m }, {
+  const personal = hasName(t, m)
+  const shownTitle = fillName(t, SAMPLE_NAME)
+  const shownText = fillName(m, SAMPLE_NAME)
+  const image = picture?.preview ?? banner.imageUrl
+
+  const send = () => push.mutate({ id: banner.id, title: t, message: m, imageUrl: picture?.path }, {
     onSuccess: () => { setSent(true); toast.success('Push with picture is on its way to every customer.') },
     onError: (e) => toast.error(apiMessage(e, 'Couldn’t send the push.')),
   })
@@ -138,16 +159,31 @@ function ComposerBody({ banner, onClose }: { banner: BannerResponse; onClose: ()
                   ))}
                 </div>
               </div>
-              <label className="block">
-                <span className="mb-1 flex items-center justify-between text-xs font-medium text-muted-foreground">Headline <Counter n={t.length} max={TITLE_MAX} /></span>
-                <input value={title} onChange={(e) => { setTitle(e.target.value); setStyle(null) }} placeholder="e.g. 🔥 Weekend combo: 2 meals for ₹199"
+              <div className="block">
+                <span className="mb-1 flex items-center justify-between text-xs font-medium text-muted-foreground">
+                  <span className="flex items-center gap-2">Headline <NameButton onClick={() => addName('title')} /></span><Counter n={t.length} max={TITLE_MAX} />
+                </span>
+                <input ref={titleRef} aria-label="Headline" value={title} onChange={(e) => { setTitle(e.target.value); setStyle(null) }} placeholder="e.g. 🔥 {name}, 2 meals for ₹199 this weekend"
                   className="block w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm font-medium outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" />
-              </label>
-              <label className="block">
-                <span className="mb-1 flex items-center justify-between text-xs font-medium text-muted-foreground">Text <Counter n={m.length} max={TEXT_MAX} /></span>
-                <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder={DEFAULT_TEXT}
+              </div>
+              <div className="block">
+                <span className="mb-1 flex items-center justify-between text-xs font-medium text-muted-foreground">
+                  <span className="flex items-center gap-2">Text <NameButton onClick={() => addName('text')} /></span><Counter n={m.length} max={TEXT_MAX} />
+                </span>
+                <textarea ref={textRef} aria-label="Text" value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder={DEFAULT_TEXT}
                   className="block w-full resize-none rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" />
-              </label>
+              </div>
+              {personal && (
+                <p className="flex items-start gap-2 rounded-lg bg-primary/[0.06] px-3 py-2 text-xs text-foreground/80">
+                  <UserRound className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                  <span>Each customer sees their own first name — e.g. “{shownTitle}”. Anyone without a name gets “{fillName(t, null)}”.</span>
+                </p>
+              )}
+              <div>
+                <p className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><ImageIcon className="h-3.5 w-3.5" /> Picture</p>
+                <PushImagePicker value={picture} onChange={setPicture} upload={bannersApi.uploadImage} compact
+                  hint="The banner’s own picture is used unless you add a different one for this push." />
+              </div>
               <ul className="space-y-1 rounded-xl bg-muted/50 p-3 text-xs text-muted-foreground">
                 <li className="flex gap-2"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />Short wins: phones show about 40 characters of the headline before cutting it.</li>
                 <li className="flex gap-2"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />The picture is resized for phones automatically. Android shows it large; iPhone shows it once the app supports pictures.</li>
@@ -170,8 +206,8 @@ function ComposerBody({ banner, onClose }: { banner: BannerResponse; onClose: ()
                 <AnimatePresence mode="wait">
                   <motion.div key={phone} initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ type: 'spring', stiffness: 300, damping: 26 }}>
                     {phone === 'android'
-                      ? <AndroidPreview title={t} text={m} image={banner.imageUrl} />
-                      : <IphonePreview title={t} text={m} image={banner.imageUrl} />}
+                      ? <AndroidPreview title={shownTitle} text={shownText} image={image} />
+                      : <IphonePreview title={shownTitle} text={shownText} image={image} />}
                   </motion.div>
                 </AnimatePresence>
                 <div className="h-16" />
