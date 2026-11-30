@@ -10,17 +10,17 @@ import { APP_RATIO, IDEAL_SIZE, addDays, checkImage, indiaToday, type ImageCheck
 const INPUT = 'block w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none transition-shadow focus:ring-2 focus:ring-ring'
 const MAX_BYTES = 15 * 1024 * 1024
 
-export function BannerEditor({ open, banner, onClose }: { open: boolean; banner?: BannerResponse | null; onClose: () => void }) {
+export function BannerEditor({ open, banner, onClose, onPush }: { open: boolean; banner?: BannerResponse | null; onClose: () => void; onPush?: (b: BannerResponse) => void }) {
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose() }}>
       <DialogContent className="max-h-[94vh] overflow-y-auto sm:max-w-3xl">
-        {open && <EditorBody key={banner?.id ?? 'new'} banner={banner} onClose={onClose} />}
+        {open && <EditorBody key={banner?.id ?? "new"} banner={banner} onClose={onClose} onPush={onPush} />}
       </DialogContent>
     </Dialog>
   )
 }
 
-function EditorBody({ banner, onClose }: { banner?: BannerResponse | null; onClose: () => void }) {
+function EditorBody({ banner, onClose, onPush }: { banner?: BannerResponse | null; onClose: () => void; onPush?: (b: BannerResponse) => void }) {
   const today = indiaToday()
   const [d, setD] = useState<BannerDraft>(() => ({
     title: banner?.title ?? '',
@@ -63,8 +63,11 @@ function EditorBody({ banner, onClose }: { banner?: BannerResponse | null; onClo
   const submit = () => {
     setError(null)
     save.mutate(
-      { id: banner?.id, draft: d, file, imageUrl: banner?.imageUrl, push: !banner && push && d.isActive },
-      { onSuccess: onClose, onError: (e) => setError(apiMessage(e, "Couldn't save the banner.")) },
+      { id: banner?.id, draft: d, file, imageUrl: banner?.imageUrl },
+      {
+        onSuccess: (saved) => { onClose(); if (!banner && push && d.isActive) onPush?.(saved) },
+        onError: (e) => setError(apiMessage(e, "Couldn't save the banner.")),
+      },
     )
   }
 
@@ -147,14 +150,14 @@ function EditorBody({ banner, onClose }: { banner?: BannerResponse | null; onClo
         {!banner && (
           <label className={cn('flex items-start gap-3 rounded-xl border px-3.5 py-3', d.isActive ? 'cursor-pointer border-border hover:bg-muted/40' : 'border-border opacity-50')}>
             <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#e01a00]" disabled={!d.isActive} checked={push && d.isActive} onChange={(e) => setPush(e.target.checked)} />
-            <span><span className="flex items-center gap-1.5 text-sm font-medium text-foreground"><BellRing className="h-3.5 w-3.5" /> Also send a push to every customer</span>
-              <span className="block text-xs text-muted-foreground">Uses the name and note above. Use sparingly — it goes to everyone.</span></span>
+            <span><span className="flex items-center gap-1.5 text-sm font-medium text-foreground"><BellRing className="h-3.5 w-3.5" /> Then send it as a push</span>
+              <span className="block text-xs text-muted-foreground">After saving you write the push and see it on a phone, with this picture, before it goes to every customer.</span></span>
           </label>
         )}
       </div>
 
       {!banner && push && d.isActive && !goesLiveNow && (
-        <p className="flex items-start gap-2 text-xs text-amber-700 dark:text-amber-300"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />The push goes out now, even though the banner only starts showing on its start date.</p>
+        <p className="flex items-start gap-2 text-xs text-amber-700 dark:text-amber-300"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />The banner only starts showing on its start date — send the push from the bell on that day.</p>
       )}
 
       {(error || (problems.length > 0 && (d.title || file))) && (
@@ -168,7 +171,7 @@ function EditorBody({ banner, onClose }: { banner?: BannerResponse | null; onClo
         <button type="button" onClick={submit} disabled={problems.length > 0 || save.isPending}
           className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-md hover:bg-primary/90 disabled:opacity-50">
           {save.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-          {save.isPending ? (file ? 'Uploading…' : 'Saving…') : banner ? 'Save changes' : push && d.isActive ? 'Add and send push' : 'Add banner'}
+          {save.isPending ? (file ? 'Uploading…' : 'Saving…') : banner ? 'Save changes' : push && d.isActive ? 'Add, then write the push' : 'Add banner'}
         </button>
       </div>
     </div>

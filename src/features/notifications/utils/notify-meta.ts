@@ -37,7 +37,7 @@ export const EVENTS: Record<string, EventMeta> = {
   COUPON_REDEEMED: { label: 'Coupon used', when: 'A coupon is used on a purchase (customer and store both hear)', group: 'Customers', vars: ['couponCode', 'discountApplied'] },
   REFUND_COMPLETED: { label: 'Refund issued', when: 'An admin refunds a purchase', group: 'Customers', template: 'PAYMENT_REFUND_ISSUED', vars: ['amount', 'cardName'] },
   PAYMENT_DISPUTED: { label: 'Payment under review', when: 'An admin flags a payment for review', group: 'Customers', vars: ['cardName'] },
-  BANNER_PUBLISHED: { label: 'New banner', when: 'An admin switches a banner on and asks for a push', group: 'Customers' },
+  BANNER_PUBLISHED: { label: 'Banner is live (store)', when: 'A store’s own banner is switched on', group: 'Vendors' },
   PROFILE_UPDATED: { label: 'Profile updated', when: 'A customer changes their profile', group: 'Account & security' },
   LOGIN_SUCCESS: { label: 'Signed in', when: 'Someone signs in', group: 'Account & security' },
   EMAIL_CHANGED: { label: 'Email changed', when: 'An account’s email address changes', group: 'Account & security' },

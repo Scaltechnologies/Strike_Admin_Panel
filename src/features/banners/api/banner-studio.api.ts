@@ -49,7 +49,7 @@ export interface BannerDraft {
 export function useSaveBanner() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ id, draft, file, imageUrl, push }: { id?: number; draft: BannerDraft; file: File | null; imageUrl?: string; push: boolean }) => {
+    mutationFn: async ({ id, draft, file, imageUrl }: { id?: number; draft: BannerDraft; file: File | null; imageUrl?: string }) => {
       const url = file ? await bannersApi.uploadImage(file) : imageUrl
       if (!url) throw new Error('Choose an image for the banner.')
       const body = {
@@ -58,20 +58,28 @@ export function useSaveBanner() {
         imageUrl: url,
         ...(draft.validFrom ? { validFrom: draft.validFrom } : id ? { noStartDate: true } : {}),
         ...(draft.validUntil ? { validUntil: draft.validUntil } : id ? { noEndDate: true } : {}),
-        isActive: push ? false : draft.isActive,
+        isActive: draft.isActive,
       }
-      const saved = id
+      return id
         ? (await axiosInstance.put<BannerResponse>(`${BASE}/${id}`, body)).data
         : (await axiosInstance.post<BannerResponse>(BASE, body)).data
-      // Switching on through activate is what sends the optional push to every customer.
-      if (push) await axiosInstance.patch(`${BASE}/${saved.id}/activate`, null, { params: { notify: true } })
-      return saved
     },
     meta: { suppressError: true },
     onSuccess: (_d, v) => {
       void qc.invalidateQueries({ queryKey: ['banners'] })
-      toast.success(v.id ? 'Banner saved.' : v.push ? 'Banner is live — customers are getting a push.' : 'Banner added.')
+      toast.success(v.id ? 'Banner saved.' : 'Banner added.')
     },
+  })
+}
+
+export interface BannerPushResult { title: string; message: string; imageUrl: string | null }
+
+/** Sends the banner to every customer as a push with its picture. */
+export function useBannerPush() {
+  return useMutation({
+    mutationFn: ({ id, title, message }: { id: number; title: string; message: string }) =>
+      axiosInstance.post<BannerPushResult>(`${BASE}/${id}/push`, { title, message }).then((r) => r.data),
+    meta: { suppressError: true },
   })
 }
 
@@ -86,9 +94,9 @@ function useAct<T>(fn: (v: T) => Promise<unknown>, ok: string | ((v: T) => strin
 }
 
 export const useToggleBanner = () => useAct(
-  ({ id, on, push }: { id: number; on: boolean; push?: boolean }) =>
-    axiosInstance.patch(`${BASE}/${id}/${on ? 'activate' : 'deactivate'}`, null, { params: on ? { notify: !!push } : undefined }),
-  ({ on, push }) => (on ? (push ? 'Switched on — push sent to every customer.' : 'Banner switched on.') : 'Banner switched off — it’s gone from the app.'),
+  ({ id, on }: { id: number; on: boolean }) =>
+    axiosInstance.patch(`${BASE}/${id}/${on ? 'activate' : 'deactivate'}`, null, { params: on ? { notify: false } : undefined }),
+  ({ on }) => (on ? 'Banner switched on.' : 'Banner switched off — it’s gone from the app.'),
   "Couldn't change the banner.",
 )
 export const useReorderBanners = () => useAct(

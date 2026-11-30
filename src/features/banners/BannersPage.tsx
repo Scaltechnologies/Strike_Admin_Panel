@@ -6,6 +6,7 @@ import { AnimatedNumber } from '@/features/dashboard/components/dashboard-ui'
 import { useAllBanners, useReorderBanners, useTodayBanners } from './api/banner-studio.api'
 import { BannerBoard, BannerSchedule } from './components/BannerBoard'
 import { BannerEditor } from './components/BannerEditor'
+import { PushComposer } from './components/PushComposer'
 import { PhonePreview } from './components/PhonePreview'
 import type { BannerResponse } from './types/banner.types'
 import { addDays, bannerState, dayLabel, indiaToday, showsOn } from './utils/banner-meta'
@@ -28,6 +29,7 @@ export function BannersPage() {
   const today = useTodayBanners()
   const reorder = useReorderBanners()
   const [editing, setEditing] = useState<BannerResponse | null | undefined>(undefined)
+  const [pushFor, setPushFor] = useState<BannerResponse | null>(null)
   const [previewDay, setPreviewDay] = useState<string>('')
   const day = indiaToday()
   const banners = useMemo(() => all.data ?? [], [all.data])
@@ -109,7 +111,7 @@ export function BannersPage() {
             </motion.div>
           ) : (
             <BannerBoard key={banners.map((b) => `${b.id}:${b.displayOrder}:${b.isActive}`).join()} banners={banners}
-              onEdit={setEditing} onReorder={(ids) => reorder.mutate(ids)} saving={reorder.isPending} />
+              onEdit={setEditing} onReorder={(ids) => reorder.mutate(ids)} saving={reorder.isPending} onPush={setPushFor} />
           )}
           {banners.length > 0 && <BannerSchedule banners={banners} />}
         </div>
@@ -130,7 +132,8 @@ export function BannersPage() {
         </aside>
       </div>
 
-      <BannerEditor open={editing !== undefined} banner={editing} onClose={() => setEditing(undefined)} />
+      <BannerEditor open={editing !== undefined} banner={editing} onClose={() => setEditing(undefined)} onPush={setPushFor} />
+      <PushComposer banner={pushFor} onClose={() => setPushFor(null)} />
     </div>
   )
 }

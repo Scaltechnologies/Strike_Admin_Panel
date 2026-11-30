@@ -72,12 +72,19 @@ function Row({ b, position, draggable, onEdit, onAsk }: {
 }
 
 /** Banners in carousel order: the ones showing or coming up can be dragged; ended/off ones below. */
-export function BannerBoard({ banners, onEdit, onReorder, saving }: {
+export function BannerBoard({ banners, onEdit, onReorder, saving, onPush }: {
   banners: BannerResponse[]; onEdit: (b: BannerResponse) => void; onReorder: (ids: number[]) => void; saving: boolean
+  /** Opens the push composer for this banner. */
+  onPush: (b: BannerResponse) => void
 }) {
   const toggle = useToggleBanner()
   const del = useDeleteBanner()
-  const [ask, setAsk] = useState<null | { kind: 'delete' | 'push' | 'on'; b: BannerResponse }>(null)
+  const [ask, setAskState] = useState<null | { kind: 'delete' | 'push' | 'on'; b: BannerResponse }>(null)
+  // The bell opens the composer (write the push, see it on a phone) instead of a yes/no dialog.
+  const setAsk = (a: null | { kind: 'delete' | 'push' | 'on'; b: BannerResponse }) => {
+    if (a?.kind === 'push') onPush(a.b)
+    else setAskState(a)
+  }
   const [pushOnSwitch, setPushOnSwitch] = useState(false)
   const upcoming = useMemo(() => banners.filter((b) => ['LIVE', 'SCHEDULED'].includes(bannerState(b))), [banners])
   const rest = useMemo(() => banners.filter((b) => !['LIVE', 'SCHEDULED'].includes(bannerState(b))), [banners])
@@ -89,8 +96,14 @@ export function BannerBoard({ banners, onEdit, onReorder, saving }: {
   const confirm = () => {
     if (!ask) return
     if (ask.kind === 'delete') del.mutate(ask.b.id, { onSettled: () => setAsk(null) })
-    if (ask.kind === 'push') toggle.mutate({ id: ask.b.id, on: true, push: true }, { onSettled: () => setAsk(null) })
-    if (ask.kind === 'on') toggle.mutate({ id: ask.b.id, on: true, push: !ask.b.vendorId && pushOnSwitch }, { onSettled: () => { setAsk(null); setPushOnSwitch(false) } })
+    if (ask.kind === 'on') {
+      const b = ask.b
+      const thenPush = !b.vendorId && pushOnSwitch
+      toggle.mutate({ id: b.id, on: true }, {
+        onSuccess: () => { if (thenPush) onPush({ ...b, isActive: true }) },
+        onSettled: () => { setAsk(null); setPushOnSwitch(false) },
+      })
+    }
   }
 
   return (
@@ -143,7 +156,7 @@ export function BannerBoard({ banners, onEdit, onReorder, saving }: {
         {ask?.kind === 'on' && !ask.b.vendorId && (
           <label className="mt-1 flex cursor-pointer items-center gap-2 text-sm">
             <input type="checkbox" className="h-4 w-4 accent-[#e01a00]" checked={pushOnSwitch} onChange={(e) => setPushOnSwitch(e.target.checked)} />
-            Also send a push to every customer
+            Then write a push with its picture
           </label>
         )}
       </ConfirmationDialog>
