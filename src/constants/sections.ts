@@ -13,7 +13,6 @@ export const SECTIONS = [
   { code: 'SEC_CATEGORIES', label: 'Categories', group: 'Commerce', paths: ['/categories'] },
   { code: 'SEC_MENUS', label: 'Menus', group: 'Commerce', paths: ['/menus'] },
   { code: 'SEC_COUPONS', label: 'Coupons', group: 'Commerce', paths: ['/coupons'] },
-  { code: 'SEC_STORE_CATEGORIES', label: 'Store Categories', group: 'Commerce', paths: ['/store-categories'] },
   { code: 'SEC_REDEMPTIONS', label: 'Redemptions', group: 'Commerce', paths: ['/redemptions'] },
   { code: 'SEC_PAYMENTS', label: 'Payments', group: 'Money', paths: ['/payments'] },
   { code: 'SEC_WITHDRAWALS', label: 'Withdrawals', group: 'Money', paths: ['/withdrawals'] },

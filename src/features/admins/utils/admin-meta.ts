@@ -27,7 +27,7 @@ export const ACCESS_PRESETS: { id: string; label: string; body: string; icon: Lu
   { id: 'marketing', label: 'Marketing', body: 'Messages, banners and coupons', icon: Megaphone, tone: 'from-fuchsia-500 to-pink-600',
     sections: ['SEC_DASHBOARD', 'SEC_NOTIFICATIONS', 'SEC_BANNERS', 'SEC_COUPONS', 'SEC_ANALYTICS'] },
   { id: 'operations', label: 'Operations', body: 'Stores, menus, cards and categories', icon: PackageSearch, tone: 'from-amber-400 to-orange-600',
-    sections: ['SEC_DASHBOARD', 'SEC_VENDORS', 'SEC_MENUS', 'SEC_CARDS', 'SEC_CATEGORIES', 'SEC_STORE_CATEGORIES', 'SEC_REDEMPTIONS'] },
+    sections: ['SEC_DASHBOARD', 'SEC_VENDORS', 'SEC_MENUS', 'SEC_CARDS', 'SEC_CATEGORIES', 'SEC_REDEMPTIONS'] },
 ]
 
 export type Presence = 'now' | 'today' | 'week' | 'idle' | 'never' | 'off'

@@ -1,18 +1,27 @@
 import { PERMISSIONS } from '@/constants/permissions'
 
+/** Live counts the sidebar can badge (from the admin alerts feed's "waiting" totals). */
+export type SidebarBadgeKey = 'withdrawals' | 'menuChanges' | 'vendors' | 'redemptions'
+
 export interface SidebarItem {
   title: string
   path: string
   icon: string
+  /** One line about what the page is for — shown in tooltips and the header. */
+  hint?: string
   permission?: string
   /** Shown only to SUPER_ADMIN (e.g. managing admin logins). */
   superAdminOnly?: boolean
   badge?: number | string
+  /** Shows a live "waiting for you" count. */
+  badgeKey?: SidebarBadgeKey
   children?: SidebarItem[]
 }
 
 export interface SidebarGroup {
   title: string
+  /** Tailwind text colour for the group's icons. */
+  accent: string
   items: SidebarItem[]
 }
 
@@ -26,57 +35,75 @@ export interface SidebarGroup {
 export const SIDEBAR_NAVIGATION: SidebarGroup[] = [
   {
     title: 'Overview',
+    accent: 'text-orange-400',
     items: [
-      { title: 'Dashboard', path: '/dashboard', icon: 'LayoutDashboard', permission: PERMISSIONS.DASHBOARD.VIEW },
+      { title: 'Dashboard', path: '/dashboard', icon: 'LayoutDashboard', hint: 'Today at a glance', permission: PERMISSIONS.DASHBOARD.VIEW },
     ],
   },
   {
-    title: 'User Management',
+    title: 'People',
+    accent: 'text-sky-400',
     items: [
-      { title: 'Users', path: '/users', icon: 'Users', permission: PERMISSIONS.USERS.VIEW },
-      { title: 'Vendors', path: '/vendors', icon: 'Store', permission: PERMISSIONS.VENDORS.VIEW },
+      { title: 'Users', path: '/users', icon: 'Users', hint: 'Customers and their cards', permission: PERMISSIONS.USERS.VIEW },
+      { title: 'Vendors', path: '/vendors', icon: 'Store', hint: 'Stores, owners and approvals', permission: PERMISSIONS.VENDORS.VIEW, badgeKey: 'vendors' },
     ],
   },
   {
     title: 'Commerce',
+    accent: 'text-amber-400',
     items: [
-      { title: 'Cards', path: '/cards', icon: 'Layers', permission: PERMISSIONS.CARDS.EDIT },
-      { title: 'Categories', path: '/categories', icon: 'LayoutGrid', permission: PERMISSIONS.CATEGORIES.EDIT },
-      { title: 'Menus', path: '/menus', icon: 'UtensilsCrossed', permission: PERMISSIONS.MENUS.EDIT },
-      { title: 'Coupons', path: '/coupons', icon: 'Tag', permission: PERMISSIONS.COUPONS.EDIT },
-      { title: 'Store Categories', path: '/store-categories', icon: 'LayoutGrid', permission: PERMISSIONS.STORE_CATEGORIES.EDIT },
-      { title: 'Redemptions', path: '/redemptions', icon: 'Receipt', permission: PERMISSIONS.REDEMPTIONS.VIEW },
+      { title: 'Cards', path: '/cards', icon: 'Layers', hint: 'Meal cards on sale', permission: PERMISSIONS.CARDS.EDIT },
+      { title: 'Categories', path: '/categories', icon: 'LayoutGrid', hint: 'Menu groups customers browse', permission: PERMISSIONS.CATEGORIES.EDIT },
+      { title: 'Menus', path: '/menus', icon: 'UtensilsCrossed', hint: 'Menu changes to approve', permission: PERMISSIONS.MENUS.EDIT, badgeKey: 'menuChanges' },
+      { title: 'Coupons', path: '/coupons', icon: 'Tag', hint: 'Discount codes', permission: PERMISSIONS.COUPONS.EDIT },
+      { title: 'Redemptions', path: '/redemptions', icon: 'Receipt', hint: 'Meals redeemed at stores', permission: PERMISSIONS.REDEMPTIONS.VIEW, badgeKey: 'redemptions' },
     ],
   },
   {
     title: 'Finance',
+    accent: 'text-emerald-400',
     items: [
-      { title: 'Payments', path: '/payments', icon: 'Banknote', permission: PERMISSIONS.PAYMENTS.VIEW },
-      { title: 'Withdrawals', path: '/withdrawals', icon: 'ArrowDownCircle', permission: PERMISSIONS.WITHDRAWALS.APPROVE },
+      { title: 'Payments', path: '/payments', icon: 'Banknote', hint: 'Card purchases and refunds', permission: PERMISSIONS.PAYMENTS.VIEW },
+      { title: 'Withdrawals', path: '/withdrawals', icon: 'ArrowDownCircle', hint: 'Vendor payouts', permission: PERMISSIONS.WITHDRAWALS.APPROVE, badgeKey: 'withdrawals' },
     ],
   },
   {
     title: 'Marketing',
+    accent: 'text-fuchsia-400',
     items: [
-      { title: 'Notifications', path: '/notifications', icon: 'Bell', permission: PERMISSIONS.NOTIFICATIONS.SEND },
-      { title: 'Banners', path: '/banners', icon: 'Image', permission: PERMISSIONS.BANNERS.MANAGE },
+      { title: 'Notifications', path: '/notifications', icon: 'Bell', hint: 'Push and in-app messages', permission: PERMISSIONS.NOTIFICATIONS.SEND },
+      { title: 'Banners', path: '/banners', icon: 'Image', hint: 'Home screen carousel', permission: PERMISSIONS.BANNERS.MANAGE },
     ],
   },
   {
     title: 'Insights',
+    accent: 'text-violet-400',
     items: [
-      { title: 'Analytics', path: '/analytics', icon: 'TrendingUp', permission: PERMISSIONS.ANALYTICS.VIEW },
-      { title: 'Reports', path: '/reports', icon: 'BarChart2', permission: PERMISSIONS.REPORTS.EXPORT },
+      { title: 'Analytics', path: '/analytics', icon: 'TrendingUp', hint: 'Trends and comparisons', permission: PERMISSIONS.ANALYTICS.VIEW },
+      { title: 'Reports', path: '/reports', icon: 'BarChart2', hint: 'Downloadable reports', permission: PERMISSIONS.REPORTS.EXPORT },
     ],
   },
   {
     title: 'System',
+    accent: 'text-slate-300',
     items: [
-      { title: 'Admins', path: '/admins', icon: 'ShieldCheck', superAdminOnly: true },
-      { title: 'API Keys', path: '/api-keys', icon: 'Key', permission: PERMISSIONS.API_KEYS.EDIT },
-      { title: 'Audit Logs', path: '/audit-logs', icon: 'FileText', permission: PERMISSIONS.AUDIT_LOGS.VIEW },
-      { title: 'Settings', path: '/settings', icon: 'Settings', permission: PERMISSIONS.SETTINGS.EDIT },
-      { title: 'Profile', path: '/profile', icon: 'User' },
+      { title: 'Admins', path: '/admins', icon: 'ShieldCheck', hint: 'Who can sign in here', superAdminOnly: true },
+      { title: 'API Keys', path: '/api-keys', icon: 'Key', hint: 'Payment gateway and keys', permission: PERMISSIONS.API_KEYS.EDIT },
+      { title: 'Audit Logs', path: '/audit-logs', icon: 'FileText', hint: 'Every change, who and when', permission: PERMISSIONS.AUDIT_LOGS.VIEW },
+      { title: 'Settings', path: '/settings', icon: 'Settings', hint: 'App access, payments, commission', permission: PERMISSIONS.SETTINGS.EDIT },
+      { title: 'Profile', path: '/profile', icon: 'User', hint: 'Your account and security' },
     ],
   },
 ]
+
+/** The nav item a URL belongs to (longest matching path), for the header title. */
+export function navItemForPath(pathname: string): { item: SidebarItem; group: SidebarGroup } | undefined {
+  let best: { item: SidebarItem; group: SidebarGroup } | undefined
+  for (const group of SIDEBAR_NAVIGATION) {
+    for (const item of group.items) {
+      const hit = pathname === item.path || pathname.startsWith(`${item.path}/`)
+      if (hit && (!best || item.path.length > best.item.path.length)) best = { item, group }
+    }
+  }
+  return best
+}

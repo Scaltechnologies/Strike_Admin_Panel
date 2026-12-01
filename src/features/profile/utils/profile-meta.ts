@@ -20,7 +20,7 @@ const AREAS: Record<string, AreaMeta> = {
   COUPON: { label: 'Coupons', icon: BadgePercent, to: '/coupons' },
   BANNER: { label: 'Banners', icon: Image, to: '/banners' },
   CATEGORY: { label: 'Categories', icon: FolderTree, to: '/categories' },
-  STORE_CATEGORY: { label: 'Store categories', icon: Tags, to: '/store-categories' },
+  STORE_CATEGORY: { label: 'Store categories (removed)', icon: Tags },
   MENUCHANGE: { label: 'Menu approvals', icon: UtensilsCrossed, to: '/menus' },
   MENUITEM: { label: 'Menu items', icon: UtensilsCrossed, to: '/menus' },
   WITHDRAWAL: { label: 'Withdrawals', icon: Wallet, to: '/withdrawals' },
