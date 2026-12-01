@@ -1,35 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'framer-motion'
-import {
-  BarChart2, ChevronRight, Construction, FolderPlus, Image, Menu, Plus, Send, ShieldPlus, Store, Tag, Wallet, type LucideIcon,
-} from 'lucide-react'
+import { ChevronRight, Construction, Menu, Plus } from 'lucide-react'
 import { useUIStore } from '@/store/ui-store'
 import { cn } from '@/lib/utils'
-import { hasPermission, isSuperAdmin } from '@/core/auth/auth'
+import { hasPermission } from '@/core/auth/auth'
 import { navItemForPath } from '@/core/navigation/sidebar'
 import { ICON_MAP } from '../sidebar/nav-meta'
-import { PAYMENT_LABEL, useConsoleStatus, useIndiaClock } from '../console/useConsoleStatus'
+import { PAYMENT_LABEL, useConsoleStatus } from '../console/useConsoleStatus'
+import { QUICK_ACTIONS } from '../console/quick-actions'
 import { GlobalSearch } from './GlobalSearch'
 import { NotificationBell } from './NotificationBell'
-import { ThemeToggle } from './ThemeToggle'
 import { ProfileMenu } from './ProfileMenu'
+import { ActivityTicker } from './ActivityTicker'
 
-const QUICK: { label: string; hint: string; to: string; search?: Record<string, string>; icon: LucideIcon; tone: string; allowed: () => boolean }[] = [
-  { label: 'Send a message', hint: 'Push or in-app to customers', to: '/notifications', search: { tab: 'send' }, icon: Send, tone: 'from-[#e01a00] to-[#ff6a00]', allowed: () => hasPermission('SEC_NOTIFICATIONS') },
-  { label: 'Add vendors', hint: 'One or many from a sheet', to: '/vendors/import', icon: Store, tone: 'from-sky-400 to-indigo-600', allowed: () => hasPermission('SEC_VENDORS') },
-  { label: 'New banner', hint: 'Home screen carousel', to: '/banners', icon: Image, tone: 'from-fuchsia-500 to-pink-600', allowed: () => hasPermission('SEC_BANNERS') },
-  { label: 'New coupon', hint: 'A discount code', to: '/coupons', icon: Tag, tone: 'from-amber-400 to-orange-600', allowed: () => hasPermission('SEC_COUPONS') },
-  { label: 'New category', hint: 'A menu group', to: '/categories', icon: FolderPlus, tone: 'from-emerald-400 to-teal-600', allowed: () => hasPermission('SEC_CATEGORIES') },
-  { label: 'Pay vendors', hint: 'Withdrawals waiting', to: '/withdrawals', icon: Wallet, tone: 'from-lime-400 to-emerald-600', allowed: () => hasPermission('SEC_WITHDRAWALS') },
-  { label: 'Download a report', hint: 'CSV or print', to: '/reports', icon: BarChart2, tone: 'from-violet-500 to-purple-700', allowed: () => hasPermission('SEC_REPORTS') },
-  { label: 'Add an admin', hint: 'Give someone a login', to: '/admins', icon: ShieldPlus, tone: 'from-slate-500 to-slate-800', allowed: () => isSuperAdmin() },
-]
 
 function QuickAdd() {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  const items = QUICK.filter((q) => q.allowed())
+  const items = QUICK_ACTIONS.filter((q) => q.allowed())
   useEffect(() => {
     if (!open) return
     const out = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }
@@ -74,7 +63,6 @@ function QuickAdd() {
 /** Small pills that only appear when something about the apps needs the admin's attention. */
 function StatusPills() {
   const { data, isError } = useConsoleStatus()
-  const clock = useIndiaClock()
   const canSettings = hasPermission('SEC_SETTINGS')
   const pill = 'hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold md:inline-flex'
   return (
@@ -88,7 +76,6 @@ function StatusPills() {
       {data && data.paymentMode !== 'BOTH' && !data.maintenanceMode && (
         <span className={cn(pill, 'bg-sky-100 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300')} title="Payment mode set in Settings">{PAYMENT_LABEL[data.paymentMode] ?? data.paymentMode}</span>
       )}
-      <span className="hidden rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium tabular-nums text-muted-foreground xl:inline" title="India time">{clock.time} IST</span>
     </div>
   )
 }
@@ -135,11 +122,11 @@ export function Header() {
       </AnimatePresence>
 
       <div className="flex shrink-0 items-center gap-1.5">
+        <ActivityTicker />
         <StatusPills />
         <GlobalSearch />
         <QuickAdd />
         <NotificationBell />
-        <ThemeToggle />
         <ProfileMenu />
       </div>
     </header>

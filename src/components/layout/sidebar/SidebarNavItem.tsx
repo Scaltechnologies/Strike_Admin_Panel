@@ -42,13 +42,16 @@ export const SidebarNavItem = memo(function SidebarNavItem({ item, accent, colla
       className={cn(
         'group/item relative flex items-center gap-3 rounded-xl py-2 text-[13px] font-medium outline-none transition-colors',
         'focus-visible:ring-2 focus-visible:ring-[#ff6a00]/60',
-        collapsed ? 'justify-center px-2' : 'px-2.5',
+        collapsed ? 'justify-center px-2' : 'px-2.5 group-hover/row:pr-9',
         isActive ? 'text-white' : 'text-white/60 hover:bg-white/[0.06] hover:text-white',
       )}
     >
       {isActive && (
         <motion.span layoutId={pillId} transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-          className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#e01a00] to-[#ff6a00] shadow-lg shadow-[#ff4d1c]/30" />
+          className="absolute inset-0 overflow-hidden rounded-xl bg-gradient-to-r from-[#e01a00] to-[#ff6a00] shadow-lg shadow-[#ff4d1c]/30">
+          <motion.span aria-hidden className="absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+            initial={{ x: "-150%" }} animate={{ x: "450%" }} transition={{ repeat: Infinity, duration: 3.2, repeatDelay: 2.5, ease: "easeInOut" }} />
+        </motion.span>
       )}
       {Icon && (
         <span className={cn('relative flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-all duration-200',

@@ -8,7 +8,10 @@ import { useAuthStore } from '@/store/auth-store'
 import { useUIStore } from '@/store/ui-store'
 import { useLogout } from '@/features/auth/hooks/useLogout'
 import { useTheme } from '@/core/theme/use-theme'
-import { SIDEBAR_NAVIGATION } from '@/core/navigation/sidebar'
+import { useRef } from 'react'
+import { SIDEBAR_NAVIGATION, type SidebarGroup, type SidebarItem } from '@/core/navigation/sidebar'
+import { useConsoleStore } from '../console/console-store'
+import { TodayPulse } from './TodayPulse'
 import { ROLE_LABELS, type Role } from '@/constants/roles'
 import env from '@/config/env'
 import { PAYMENT_LABEL, useConsoleStatus, useIndiaClock } from '../console/useConsoleStatus'
@@ -33,8 +36,25 @@ export function SidebarBody({ collapsed, mobile, onClose }: { collapsed: boolean
     : s.maintenanceMode ? { dot: 'bg-amber-400', text: 'Apps in maintenance' }
     : { dot: 'bg-emerald-400', text: 'Apps are live' }
 
+  const pinned = useConsoleStore((st) => st.pinned)
+  const pinnedItems = pinned
+    .map((p) => SIDEBAR_NAVIGATION.flatMap((g) => g.items).find((i) => i.path === p))
+    .filter((i): i is SidebarItem => !!i)
+  const pinnedGroup: SidebarGroup | null = pinnedItems.length ? { title: 'Pinned', accent: 'text-amber-300', items: pinnedItems } : null
+  const rootRef = useRef<HTMLDivElement>(null)
+  const spotlight = (e: React.MouseEvent) => {
+    const el = rootRef.current
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    el.style.setProperty('--mx', `${e.clientX - r.left}px`)
+    el.style.setProperty('--my', `${e.clientY - r.top}px`)
+  }
+
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-[#0b0c10] text-white">
+    <div ref={rootRef} onMouseMove={spotlight} className="group/side relative flex h-full flex-col overflow-hidden bg-[#0b0c10] text-white">
+      {/* Soft light that follows the mouse */}
+      <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover/side:opacity-100" aria-hidden
+        style={{ background: 'radial-gradient(260px circle at var(--mx, 50%) var(--my, 30%), rgba(255,106,0,0.10), transparent 70%)' }} />
       {/* Ambient glow + grid */}
       <div className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full bg-[#ff4d1c]/25 blur-3xl" aria-hidden />
       <div className="pointer-events-none absolute -bottom-24 -right-20 h-56 w-56 rounded-full bg-fuchsia-600/10 blur-3xl" aria-hidden />
@@ -91,6 +111,12 @@ export function SidebarBody({ collapsed, mobile, onClose }: { collapsed: boolean
       {/* Navigation */}
       <nav className={cn('relative flex-1 overflow-y-auto overflow-x-hidden pb-4 pt-1 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.15)_transparent]', collapsed ? 'px-2' : 'px-2.5')}
         aria-label="Main navigation">
+        {!collapsed && <div className="mb-3"><TodayPulse onNavigate={onClose} /></div>}
+        {pinnedGroup && (
+          <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}>
+            <SidebarNavGroup group={pinnedGroup} collapsed={collapsed} pillId={mobile ? 'nav-pill-mobile-pinned' : 'nav-pill-pinned'} onMobileClose={onClose} />
+          </motion.div>
+        )}
         {SIDEBAR_NAVIGATION.map((group) => (
           <SidebarNavGroup key={group.title} group={group} collapsed={collapsed} pillId={mobile ? 'nav-pill-mobile' : 'nav-pill'} onMobileClose={onClose} />
         ))}

@@ -1,6 +1,7 @@
 import { memo, useId, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronDown } from 'lucide-react'
+import { PinStar } from './PinStar'
 import { hasPermission, isSuperAdmin } from '@/core/auth/auth'
 import { useAlertsStore } from '@/features/alerts/alerts-store'
 import { SidebarNavItem } from './SidebarNavItem'
@@ -44,8 +45,9 @@ export const SidebarNavGroup = memo(function SidebarNavGroup({ group, collapsed,
             initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}>
             {visibleItems.map((item) => (
-              <li key={item.path}>
+              <li key={item.path} className="group/row relative">
                 <SidebarNavItem item={item} accent={group.accent} collapsed={collapsed} pillId={pillId} onMobileClose={onMobileClose} />
+                {!collapsed && <PinStar path={item.path} title={item.title} />}
               </li>
             ))}
           </motion.ul>

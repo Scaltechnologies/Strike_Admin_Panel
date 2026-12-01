@@ -6,6 +6,7 @@ import { MobileSidebar } from '@/components/layout/sidebar/MobileSidebar'
 import { Header } from '@/components/layout/header/Header'
 import { TopLoadingBar } from '@/components/layout/TopLoadingBar'
 import { AlertsWatcher } from '@/features/alerts/AlertsWatcher'
+import { KeyboardShortcuts } from '@/components/layout/console/KeyboardShortcuts'
 
 interface DashboardLayoutProps {
   children: ReactNode
@@ -18,6 +19,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     <div className="flex h-screen overflow-hidden bg-background">
       <TopLoadingBar />
       <AlertsWatcher />
+      <KeyboardShortcuts />
       <Sidebar />
       <MobileSidebar />
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
