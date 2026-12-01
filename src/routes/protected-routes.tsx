@@ -320,6 +320,21 @@ export const categoriesRoute = createRoute({
   component: CategoriesPage,
 })
 
+const CategoryDetailPage = lazy(() =>
+  import('@/features/categories/CategoryDetailPage').then((m) => ({ default: m.CategoryDetailPage })),
+)
+
+function CategoryDetailRouteComponent() {
+  const { categoryId } = categoryDetailRoute.useParams()
+  return <CategoryDetailPage key={categoryId} categoryId={Number(categoryId)} />
+}
+
+export const categoryDetailRoute = createRoute({
+  getParentRoute: () => protectedGroupRoute,
+  path: '/categories/$categoryId',
+  component: CategoryDetailRouteComponent,
+})
+
 function MenusRouteComponent() {
   const { tab } = menusRoute.useSearch()
   return <MenusPage tab={tab} />
