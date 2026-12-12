@@ -21,7 +21,7 @@ export function sectionsOf(permissions: string | null | undefined): SectionCode[
 /** Ready-made access sets for common jobs. */
 export const ACCESS_PRESETS: { id: string; label: string; body: string; icon: LucideIcon; tone: string; sections: SectionCode[] }[] = [
   { id: 'support', label: 'Customer support', body: 'Helps customers and vendors, checks cards and redemptions', icon: Headset, tone: 'from-sky-400 to-indigo-600',
-    sections: ['SEC_DASHBOARD', 'SEC_USERS', 'SEC_VENDORS', 'SEC_CARDS', 'SEC_REDEMPTIONS'] },
+    sections: ['SEC_DASHBOARD', 'SEC_USERS', 'SEC_SUPPORT', 'SEC_VENDORS', 'SEC_CARDS', 'SEC_REDEMPTIONS'] },
   { id: 'finance', label: 'Finance', body: 'Payments, refunds, vendor payouts and reports', icon: Banknote, tone: 'from-emerald-400 to-teal-600',
     sections: ['SEC_DASHBOARD', 'SEC_PAYMENTS', 'SEC_WITHDRAWALS', 'SEC_REPORTS', 'SEC_ANALYTICS'] },
   { id: 'marketing', label: 'Marketing', body: 'Messages, banners and coupons', icon: Megaphone, tone: 'from-fuchsia-500 to-pink-600',

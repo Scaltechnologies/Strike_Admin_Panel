@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { Link } from '@tanstack/react-router'
 import { motion } from 'framer-motion'
 import {
-  ArrowRight, BellRing, CreditCard, History, Info, LayoutGrid, Palette, Percent, Power, RefreshCw, Settings2, UtensilsCrossed, type LucideIcon,
+  ArrowRight, BellRing, CreditCard, History, Info, LayoutGrid, LifeBuoy, Palette, Percent, Power, RefreshCw, Settings2, UtensilsCrossed, type LucideIcon,
 } from 'lucide-react'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { TabError } from '@/components/common/TabError'
@@ -17,6 +17,7 @@ import { AlertsSection, AppearanceSection } from './components/DeviceSections'
 import { AboutSection, HistorySection } from './components/InfoSections'
 import { OverviewSection } from './components/OverviewSection'
 import { PaymentsSection } from './components/PaymentsSection'
+import { SupportSection } from './components/SupportSection'
 import { Explain, SectionHead } from './components/SettingsBits'
 import { APPROVAL_LABEL, PAYMENT_META, healthChecks, type SettingsTab } from './utils/settings-meta'
 
@@ -26,6 +27,7 @@ const TABS: { id: SettingsTab; label: string; icon: LucideIcon; group: 'platform
   { id: 'payments', label: 'Payments', icon: CreditCard, group: 'platform' },
   { id: 'commission', label: 'Commission', icon: Percent, group: 'platform' },
   { id: 'menus', label: 'Menu approvals', icon: UtensilsCrossed, group: 'platform' },
+  { id: 'support', label: 'Help & Support', icon: LifeBuoy, group: 'platform' },
   { id: 'alerts', label: 'Alerts & sounds', icon: BellRing, group: 'you' },
   { id: 'appearance', label: 'Appearance', icon: Palette, group: 'you' },
   { id: 'history', label: 'Change history', icon: History, group: 'info' },
@@ -146,6 +148,7 @@ export function SettingsPage({ tab = 'overview' }: { tab?: SettingsTab }) {
           {tab === 'payments' && <PaymentsSection data={o} />}
           {tab === 'commission' && <CommissionSection data={o} />}
           {tab === 'menus' && <MenusTab data={o} />}
+          {tab === 'support' && <SupportSection />}
           {tab === 'alerts' && <AlertsSection />}
           {tab === 'appearance' && <AppearanceSection />}
           {tab === 'history' && <HistorySection data={o} />}

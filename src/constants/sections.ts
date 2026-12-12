@@ -9,6 +9,7 @@ export const SECTIONS = [
   { code: 'SEC_REPORTS', label: 'Reports', group: 'Insights', paths: ['/reports'] },
   { code: 'SEC_USERS', label: 'Users', group: 'People', paths: ['/users'] },
   { code: 'SEC_VENDORS', label: 'Vendors & Stores', group: 'People', paths: ['/vendors', '/stores'] },
+  { code: 'SEC_SUPPORT', label: 'Support chat', group: 'People', paths: ['/support'] },
   { code: 'SEC_CARDS', label: 'Cards', group: 'Commerce', paths: ['/cards'] },
   { code: 'SEC_CATEGORIES', label: 'Categories', group: 'Commerce', paths: ['/categories'] },
   { code: 'SEC_MENUS', label: 'Menus', group: 'Commerce', paths: ['/menus'] },
@@ -31,6 +32,7 @@ export const SECTION_NOTES: Partial<Record<SectionCode, string>> = {
   SEC_WITHDRAWALS: 'Can approve vendor payouts',
   SEC_SETTINGS: 'Includes maintenance mode, payment mode and the global commission rate',
   SEC_API_KEYS: 'Includes Razorpay keys',
+  SEC_SUPPORT: 'Read and answer customer chats from the app',
 }
 
 /** The section a URL belongs to, or undefined for pages every admin can open (e.g. Profile). */

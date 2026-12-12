@@ -12,6 +12,7 @@ import { Card, Explain, SectionHead, Switch } from './SettingsBits'
 
 const SOUNDS: { kind: AlertSound; label: string; used: string }[] = [
   { kind: 'urgent', label: 'Request', used: 'Withdrawals, menu changes, new vendors' },
+  { kind: 'message', label: 'Chat message', used: 'A customer wrote in Support chat' },
   { kind: 'attention', label: 'Redemption', used: 'A redemption waiting at a store' },
   { kind: 'sale', label: 'Sale', used: 'A card was sold' },
   { kind: 'info', label: 'Info', used: 'Everything else' },

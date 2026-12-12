@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { motion } from 'framer-motion'
-import { ArrowLeft, Ban, CalendarDays, Check, Copy, Mail, MapPin, Phone, ShieldCheck, User as UserIcon } from 'lucide-react'
+import { ArrowLeft, Ban, CalendarDays, Check, Copy, Loader2, Mail, MapPin, MessageCircle, Phone, ShieldCheck, User as UserIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmationDialog } from '@/components/common/ConfirmationDialog'
 import { usePermission } from '@/core/permissions/permissions'
@@ -10,6 +10,8 @@ import { cn } from '@/lib/utils'
 import { formatDate, formatRelative } from '@/utils/helpers/date'
 import { avatarGradient } from '@/features/vendors/utils/vendor-meta'
 import { useBanUser, useUnbanUser } from '../hooks/useUsers'
+import { startChat } from '@/features/support-chat/api/support-chat.api'
+import { apiError } from '@/features/settings/api/settings-overview.api'
 import type { UserDetails } from '../types/user.types'
 import { UserAvatar } from '../components/UserAvatar'
 import { displayName, spendTier, userStatus } from '../utils/user-meta'
@@ -29,6 +31,17 @@ function CopyChip({ icon: Icon, value }: { icon: typeof Phone; value: string }) 
 
 export function UserHero({ userId, details, spent }: { userId: number; details?: UserDetails; spent?: number }) {
   const canEdit = usePermission(PERMISSIONS.USERS.EDIT)
+  const canChat = usePermission(PERMISSIONS.SUPPORT.CHAT)
+  const navigate = useNavigate()
+  const [opening, setOpening] = useState(false)
+
+  const message = () => {
+    setOpening(true)
+    startChat(userId)
+      .then((r) => navigate({ to: '/support', search: { chat: r.id } }))
+      .catch((e) => toast.error(apiError(e, 'Could not open the chat.')))
+      .finally(() => setOpening(false))
+  }
   const [confirm, setConfirm] = useState<'ban' | 'unban' | null>(null)
   const ban = useBanUser()
   const unban = useUnbanUser()
@@ -102,6 +115,13 @@ export function UserHero({ userId, details, spent }: { userId: number; details?:
               </div>
             </div>
 
+            <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
+            {canChat && details && (
+              <button type="button" onClick={message} disabled={opening} title="Chat with this customer in the app"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-green-600 px-3.5 py-2 text-sm font-semibold text-white shadow-lg shadow-emerald-500/30 transition-all hover:-translate-y-0.5 disabled:opacity-60">
+                {opening ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-4 w-4" />}Message
+              </button>
+            )}
             {canEdit && details && (
               banned ? (
                 <button type="button" onClick={() => setConfirm('unban')}
@@ -115,6 +135,7 @@ export function UserHero({ userId, details, spent }: { userId: number; details?:
                 </button>
               )
             )}
+            </div>
           </div>
         </div>
       </motion.section>

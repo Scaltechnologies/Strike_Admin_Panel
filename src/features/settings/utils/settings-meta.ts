@@ -1,9 +1,9 @@
 import type { SettingsHistoryEntry, SettingsOverview } from '../api/settings-overview.api'
 import type { PaymentMode } from '../types/settings.types'
 
-export type SettingsTab = 'overview' | 'access' | 'payments' | 'commission' | 'menus' | 'alerts' | 'appearance' | 'history' | 'about'
+export type SettingsTab = 'overview' | 'access' | 'payments' | 'commission' | 'menus' | 'support' | 'alerts' | 'appearance' | 'history' | 'about'
 
-const TABS: readonly SettingsTab[] = ['overview', 'access', 'payments', 'commission', 'menus', 'alerts', 'appearance', 'history', 'about']
+const TABS: readonly SettingsTab[] = ['overview', 'access', 'payments', 'commission', 'menus', 'support', 'alerts', 'appearance', 'history', 'about']
 
 export const isSettingsTab = (v: unknown): v is SettingsTab => TABS.includes(v as SettingsTab)
 

@@ -362,3 +362,10 @@
 @media (prefers-reduced-motion: reduce) {
   .strike-card-sheen::after, .strike-card-holo { animation: none !important; }
 }
+
+/* Soft dotted background behind chat conversations (Support chat). */
+.chat-wallpaper {
+  background-color: color-mix(in oklab, var(--color-muted) 55%, transparent);
+  background-image: radial-gradient(color-mix(in oklab, var(--color-foreground) 7%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}

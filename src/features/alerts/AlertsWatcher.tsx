@@ -5,6 +5,7 @@ import { useAlertsStore, fetchAlerts, isUnread, type AdminAlert } from './alerts
 import { PRIORITY_RANK } from './alert-meta'
 import { AlertToast } from './AlertToast'
 import { audioLocked, playAlert, unlockAudioOnGesture } from './sound'
+import { useSupportChatStore } from '@/features/support-chat/support-chat-store'
 
 const POLL_VISIBLE_MS = 8_000
 const POLL_HIDDEN_MS = 15_000
@@ -42,7 +43,10 @@ export function AlertsWatcher() {
 
     const announce = (fresh: AdminAlert[]) => {
       const { settings } = useAlertsStore.getState()
-      const loud = fresh.filter((a) => !settings.silent.includes(a.type))
+      // A message in the chat already open on screen shows up there (with its own sound) — no pop-up.
+      const openChat = useSupportChatStore.getState().openChatId
+      const onScreen = (a: AdminAlert) => a.type === 'SUPPORT_MESSAGE' && !document.hidden && openChat != null && a.link === `/support?chat=${openChat}`
+      const loud = fresh.filter((a) => !settings.silent.includes(a.type) && !onScreen(a))
       if (loud.length === 0) return
 
       const top = loud.reduce((b, a) => (PRIORITY_RANK[a.priority] > PRIORITY_RANK[b.priority] ? a : b))

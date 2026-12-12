@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, TrendingUp, Users, Store, Building2, GitBranch,
   ArrowDownCircle, Tag, Image, UtensilsCrossed, Bell, LayoutGrid,
-  BarChart2, Settings, FileText, Key, Banknote, Layers, User, Receipt, ShieldCheck,
+  BarChart2, Settings, FileText, Key, Banknote, Layers, User, Receipt, ShieldCheck, MessagesSquare,
 } from 'lucide-react'
 import type { LucideProps } from 'lucide-react'
 import type { SidebarItem } from '@/core/navigation/sidebar'
@@ -13,7 +13,7 @@ type IconComponent = React.ComponentType<LucideProps>
 export const ICON_MAP: Record<string, IconComponent> = {
   LayoutDashboard, TrendingUp, Users, Store, Building2, GitBranch,
   ArrowDownCircle, Tag, Image, UtensilsCrossed, Bell, LayoutGrid,
-  BarChart2, Settings, FileText, Key, Banknote, Layers, User, Receipt, ShieldCheck,
+  BarChart2, Settings, FileText, Key, Banknote, Layers, User, Receipt, ShieldCheck, MessagesSquare,
 }
 
 /** How many things wait in this section (live from the alerts feed; menus also has its own count). */

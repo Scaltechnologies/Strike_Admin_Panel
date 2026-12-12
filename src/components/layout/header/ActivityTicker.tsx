@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowDownCircle, HandCoins, Radio, Store, UtensilsCrossed, type LucideIcon } from 'lucide-react'
+import { ArrowDownCircle, HandCoins, MessagesSquare, Radio, Store, UtensilsCrossed, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { hasPermission } from '@/core/auth/auth'
 import { useAlertsStore } from '@/features/alerts/alerts-store'
@@ -10,7 +10,8 @@ import { formatRelative } from '@/utils/helpers/date'
 
 interface TickerItem { id: string; icon: LucideIcon; tone: string; title: string; text: string; when?: string; link: string; waiting?: boolean }
 
-const WAITING: { key: 'withdrawals' | 'menuChanges' | 'vendors' | 'redemptions'; one: string; many: string; link: string; icon: LucideIcon; tone: string; section: string }[] = [
+const WAITING: { key: 'withdrawals' | 'menuChanges' | 'vendors' | 'redemptions' | 'supportChats'; one: string; many: string; link: string; icon: LucideIcon; tone: string; section: string }[] = [
+  { key: 'supportChats', one: 'customer chat waiting for a reply', many: 'customer chats waiting for a reply', link: '/support', icon: MessagesSquare, tone: 'from-emerald-400 to-green-600', section: 'SEC_SUPPORT' },
   { key: 'withdrawals', one: 'withdrawal to pay', many: 'withdrawals to pay', link: '/withdrawals', icon: ArrowDownCircle, tone: 'from-rose-500 to-red-600', section: 'SEC_WITHDRAWALS' },
   { key: 'menuChanges', one: 'menu change to approve', many: 'menu changes to approve', link: '/menus', icon: UtensilsCrossed, tone: 'from-amber-400 to-orange-600', section: 'SEC_MENUS' },
   { key: 'vendors', one: 'vendor waiting for approval', many: 'vendors waiting for approval', link: '/vendors', icon: Store, tone: 'from-violet-500 to-fuchsia-600', section: 'SEC_VENDORS' },

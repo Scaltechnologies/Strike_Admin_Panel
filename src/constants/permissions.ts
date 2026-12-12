@@ -44,6 +44,7 @@ export const PERMISSIONS = {
   NOTIFICATIONS: { SEND: 'SEC_NOTIFICATIONS' },
   BANNERS: { MANAGE: 'SEC_BANNERS' },
   AUDIT_LOGS: { VIEW: 'SEC_AUDIT_LOGS' },
+  SUPPORT: { CHAT: 'SEC_SUPPORT' },
 } as const
 
 export type Permission = {

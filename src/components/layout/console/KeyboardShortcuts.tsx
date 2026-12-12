@@ -12,7 +12,7 @@ import { useConsoleStore } from './console-store'
 /** "G then <key>" jumps. Letters are picked to be easy to remember. */
 const GO: Record<string, string> = {
   d: '/dashboard', u: '/users', v: '/vendors', c: '/cards', m: '/menus', r: '/redemptions', p: '/payments',
-  w: '/withdrawals', n: '/notifications', b: '/banners', a: '/analytics', e: '/reports', l: '/audit-logs', s: '/settings', o: '/profile',
+  w: '/withdrawals', n: '/notifications', b: '/banners', a: '/analytics', e: '/reports', l: '/audit-logs', s: '/settings', o: '/profile', h: '/support',
 }
 
 const allowed = (path: string) => {

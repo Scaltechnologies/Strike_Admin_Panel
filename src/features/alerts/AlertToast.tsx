@@ -30,7 +30,7 @@ export function AlertToast({ alert, onOpen, onClose }: { alert: AdminAlert; onOp
           <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{alert.message}</p>
           <button type="button" onClick={onOpen}
             className={cn('mt-2.5 inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-white shadow-sm bg-gradient-to-r', meta.tone)}>
-            {alert.actionNeeded ? 'Review now' : 'Open'} <ArrowRight className="h-3.5 w-3.5" />
+            {alert.type === 'SUPPORT_MESSAGE' ? 'Reply' : alert.actionNeeded ? 'Review now' : 'Open'} <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>

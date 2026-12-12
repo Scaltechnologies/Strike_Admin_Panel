@@ -11,7 +11,8 @@ import { playAlert } from '@/features/alerts/sound'
 
 type Tab = 'all' | 'action'
 
-const WAITING_LINKS: { key: 'withdrawals' | 'menuChanges' | 'vendors' | 'redemptions'; label: string; path: string; tone: string }[] = [
+const WAITING_LINKS: { key: 'withdrawals' | 'menuChanges' | 'vendors' | 'redemptions' | 'supportChats'; label: string; path: string; tone: string }[] = [
+  { key: 'supportChats', label: 'Customer chats', path: '/support', tone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300' },
   { key: 'withdrawals', label: 'Withdrawals', path: '/withdrawals', tone: 'bg-rose-100 text-rose-700 dark:bg-rose-400/10 dark:text-rose-300' },
   { key: 'menuChanges', label: 'Menu changes', path: '/menus', tone: 'bg-amber-100 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300' },
   { key: 'vendors', label: 'Vendors to approve', path: '/vendors', tone: 'bg-violet-100 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300' },

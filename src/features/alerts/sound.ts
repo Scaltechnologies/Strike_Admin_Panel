@@ -6,7 +6,7 @@
  * Everything runs through a compressor so the chimes are loud without clipping.
  */
 
-export type AlertSound = 'urgent' | 'attention' | 'sale' | 'info'
+export type AlertSound = 'urgent' | 'message' | 'attention' | 'sale' | 'info'
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
@@ -89,6 +89,21 @@ function shimmer(c: AudioContext, out: AudioNode, at: number, loudness: number) 
   src.start(at)
 }
 
+/** A soft, rounded "blip": a sine that slides up in pitch with a quick fade — the chat message sound. */
+function blip(c: AudioContext, out: AudioNode, from: number, to: number, at: number, loudness: number, length = 0.16) {
+  const osc = c.createOscillator()
+  const g = c.createGain()
+  osc.type = 'sine'
+  osc.frequency.setValueAtTime(from, at)
+  osc.frequency.exponentialRampToValueAtTime(to, at + length * 0.6)
+  g.gain.setValueAtTime(0.0001, at)
+  g.gain.exponentialRampToValueAtTime(loudness, at + 0.012)
+  g.gain.exponentialRampToValueAtTime(0.0001, at + length)
+  osc.connect(g).connect(out)
+  osc.start(at)
+  osc.stop(at + length + 0.05)
+}
+
 const NOTE = { A5: 880, C6: 1046.5, E6: 1318.5, G6: 1568, A6: 1760, C7: 2093, E7: 2637, B6: 1975.5 }
 
 /**
@@ -124,6 +139,11 @@ function render(c: AudioContext, kind: AlertSound, volume: number) {
         bell(c, out, NOTE.G6, t + round + 0.14, 0.9, 0.9)
         bell(c, out, NOTE.C7, t + round + 0.28, 1, 1.3)
       }
+      break
+    case 'message':
+      // Two quick rising pops, like a chat app's "new message".
+      blip(c, out, 620, 980, t, 0.9)
+      blip(c, out, 880, 1320, t + 0.13, 0.95, 0.2)
       break
     case 'attention':
       bell(c, out, NOTE.A5, t, 0.85)

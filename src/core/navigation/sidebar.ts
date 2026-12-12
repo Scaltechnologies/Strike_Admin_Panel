@@ -1,7 +1,7 @@
 import { PERMISSIONS } from '@/constants/permissions'
 
 /** Live counts the sidebar can badge (from the admin alerts feed's "waiting" totals). */
-export type SidebarBadgeKey = 'withdrawals' | 'menuChanges' | 'vendors' | 'redemptions'
+export type SidebarBadgeKey = 'withdrawals' | 'menuChanges' | 'vendors' | 'redemptions' | 'supportChats'
 
 export interface SidebarItem {
   title: string
@@ -46,6 +46,7 @@ export const SIDEBAR_NAVIGATION: SidebarGroup[] = [
     items: [
       { title: 'Users', path: '/users', icon: 'Users', hint: 'Customers and their cards', permission: PERMISSIONS.USERS.VIEW },
       { title: 'Vendors', path: '/vendors', icon: 'Store', hint: 'Stores, owners and approvals', permission: PERMISSIONS.VENDORS.VIEW, badgeKey: 'vendors' },
+      { title: 'Support chat', path: '/support', icon: 'MessagesSquare', hint: 'Chats from customers in the app', permission: PERMISSIONS.SUPPORT.CHAT, badgeKey: 'supportChats' },
     ],
   },
   {

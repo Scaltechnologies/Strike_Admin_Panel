@@ -9,6 +9,7 @@ export const BREADCRUMB_MAP: BreadcrumbMap = {
   '/dashboard': [{ label: 'Dashboard' }],
   '/users': [{ label: 'Dashboard', path: '/dashboard' }, { label: 'Users' }],
   '/vendors': [{ label: 'Dashboard', path: '/dashboard' }, { label: 'Vendors' }],
+  '/support': [{ label: 'Dashboard', path: '/dashboard' }, { label: 'Support chat' }],
   '/branches': [{ label: 'Dashboard', path: '/dashboard' }, { label: 'Branches' }],
   '/managers': [{ label: 'Dashboard', path: '/dashboard' }, { label: 'Managers' }],
   '/payments': [{ label: 'Dashboard', path: '/dashboard' }, { label: 'Payments' }],

@@ -117,6 +117,26 @@ export const analyticsRoute = createRoute({
   component: AnalyticsPage,
 })
 
+const SupportChatPage = lazy(() =>
+  import('@/features/support-chat/SupportChatPage').then((m) => ({ default: m.SupportChatPage })),
+)
+
+function SupportChatRouteComponent() {
+  const { chat } = supportChatRoute.useSearch()
+  return <SupportChatPage chat={chat} />
+}
+
+export const supportChatRoute = createRoute({
+  getParentRoute: () => protectedGroupRoute,
+  path: '/support',
+  // ?chat=<id> opens that conversation (alerts and the customer dashboard link here).
+  validateSearch: (search: Record<string, unknown>): { chat?: number } => {
+    const n = Number(search.chat)
+    return { chat: Number.isInteger(n) && n > 0 ? n : undefined }
+  },
+  component: SupportChatRouteComponent,
+})
+
 export const usersRoute = createRoute({
   getParentRoute: () => protectedGroupRoute,
   path: '/users',
