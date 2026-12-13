@@ -27,7 +27,7 @@ function Segmented<T extends string>({ value, options, onChange, label }: {
   value: T | undefined; options: { value: T | undefined; label: string }[]; onChange: (v: T | undefined) => void; label: string
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-xl border border-border bg-muted/50 p-0.5">
+    <div role="radiogroup" aria-label={label} className="flex max-w-full overflow-x-auto rounded-xl border border-border bg-muted/50 p-0.5 [scrollbar-width:none]">
       {options.map((o) => {
         const on = o.value === value
         return (

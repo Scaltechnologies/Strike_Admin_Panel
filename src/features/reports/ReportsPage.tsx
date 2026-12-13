@@ -117,7 +117,7 @@ export function ReportsPage({ report, from: fromParam, to: toParam }: { report?:
                   </div>
                   {s ? <AnimatedNumber value={now} format={st.money ? formatInrShort : undefined} className="mt-2 block truncate text-lg font-bold text-white" />
                     : <span className="mt-2 block text-lg font-bold text-white">—</span>}
-                  <span className="block truncate text-[11px] text-white/55">{st.label}</span>
+                  <span className="block line-clamp-2 text-[11px] leading-snug text-white/55 sm:truncate">{st.label}</span>
                 </div>
               )
             })}

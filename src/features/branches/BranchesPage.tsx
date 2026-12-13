@@ -62,7 +62,7 @@ export function BranchesPage() {
   const handleCloseDrawer = useCallback(() => setSelectedBranch(null), [])
 
   return (
-    <div className="flex h-full flex-col gap-6 p-6">
+    <div className="flex h-full flex-col gap-6 p-4 sm:p-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

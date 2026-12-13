@@ -16,7 +16,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   // Only the path (not ?tab=…) re-plays the entrance, so switching tabs inside a page stays instant.
   const path = useRouterState({ select: (s) => s.location.pathname })
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
+    <div className="flex h-screen overflow-hidden bg-background supports-[height:100dvh]:h-dvh">
       <TopLoadingBar />
       <AlertsWatcher />
       <KeyboardShortcuts />

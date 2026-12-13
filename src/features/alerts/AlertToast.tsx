@@ -11,7 +11,7 @@ export function AlertToast({ alert, onOpen, onClose }: { alert: AdminAlert; onOp
   const urgent = alert.priority === 'urgent'
   return (
     <motion.div initial={{ x: 40, opacity: 0, scale: 0.96 }} animate={{ x: 0, opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 26 }}
-      className={cn('relative w-[360px] overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-2xl shadow-black/20',
+      className={cn('relative w-[min(360px,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-2xl shadow-black/20',
         urgent ? 'border-rose-300 dark:border-rose-500/40' : 'border-border')}>
       <span className={cn('absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b', meta.tone)} aria-hidden />
       {urgent && <span className="pointer-events-none absolute inset-0 animate-pulse bg-rose-500/[0.04]" aria-hidden />}

@@ -44,7 +44,7 @@ function HeroChip({ label, value, tone, pulse, onClick }: { label: string; value
       </span>
       <span className="min-w-0">
         <span className="block truncate text-sm font-semibold text-white">{value}</span>
-        <span className="block truncate text-[11px] text-white/55">{label}</span>
+        <span className="block line-clamp-2 text-[11px] leading-snug text-white/55 sm:truncate">{label}</span>
       </span>
     </button>
   )

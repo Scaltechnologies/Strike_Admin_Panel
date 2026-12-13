@@ -49,7 +49,7 @@ export function ApiKeysPage() {
   const totalElements = data?.totalElements ?? 0
 
   return (
-    <div className="flex min-h-full flex-col gap-6 p-6">
+    <div className="flex min-h-full flex-col gap-6 p-4 sm:p-6">
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-xl font-semibold text-foreground">API Keys</h1>
@@ -64,7 +64,7 @@ export function ApiKeysPage() {
 
       <PaymentGatewaySection />
 
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard label="Total" value={stats?.totalKeys} color="bg-blue-500" isLoading={statsLoading} />
         <StatCard label="Active" value={stats?.activeKeys} color="bg-green-500" isLoading={statsLoading} />
         <StatCard label="Revoked" value={stats?.revokedKeys} color="bg-red-500" isLoading={statsLoading} />

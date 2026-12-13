@@ -34,7 +34,7 @@ function HeaderStat({ icon: Icon, label, value, hint, tone, pulse, onClick, mone
       <span className="min-w-0">
         {text != null ? <span className="block truncate text-xl font-bold leading-none text-white">{text}</span> : value == null ? <span className="block text-xl font-bold leading-none text-white">—</span>
           : <AnimatedNumber value={value} format={money ? formatInrShort : undefined} className="block truncate text-xl font-bold leading-none text-white" />}
-        <span className="mt-1 block truncate text-[11px] text-white/60">{label}</span>
+        <span className="mt-1 block line-clamp-2 text-[11px] leading-snug text-white/60 sm:truncate">{label}</span>
         {hint && <span className="block truncate text-[10px] text-white/40">{hint}</span>}
       </span>
     </Comp>
