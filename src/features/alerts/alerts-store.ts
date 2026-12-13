@@ -3,7 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import axiosInstance from '@/api/axios'
 import type { AlertSound } from './sound'
 
-export type AlertType = 'WITHDRAWAL_REQUESTED' | 'MENU_CHANGE_REQUESTED' | 'REDEMPTION' | 'CARD_SOLD' | 'VENDOR_JOINED' | 'CUSTOMER_JOINED' | 'SUPPORT_MESSAGE'
+export type AlertType = 'WITHDRAWAL_REQUESTED' | 'MENU_CHANGE_REQUESTED' | 'REDEMPTION' | 'CARD_SOLD' | 'VENDOR_JOINED' | 'CUSTOMER_JOINED' | 'SUPPORT_MESSAGE' | 'CARD_CREATED'
 
 export interface AdminAlert {
   id: string

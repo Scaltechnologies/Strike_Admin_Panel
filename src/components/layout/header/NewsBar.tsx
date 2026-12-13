@@ -1,100 +1,90 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'framer-motion'
-import {
-  ArrowDownCircle, ChevronLeft, ChevronRight, Construction, HandCoins, Megaphone, MessagesSquare, Radio, ServerCrash, Sparkles,
-  Store, UtensilsCrossed, X, type LucideIcon,
-} from 'lucide-react'
+import { BadgePlus, ChevronLeft, ChevronRight, CreditCard, Radio, Store, UserPlus, X, Zap, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { hasPermission } from '@/core/auth/auth'
-import { useAlertsStore } from '@/features/alerts/alerts-store'
+import { useAlertsStore, type AdminAlert, type AlertType } from '@/features/alerts/alerts-store'
 import { ALERT_META } from '@/features/alerts/alert-meta'
 import { formatRelative } from '@/utils/helpers/date'
-import { useConsoleStatus } from '../console/useConsoleStatus'
 
-type Kind = 'system' | 'action' | 'news' | 'calm'
+/**
+ * "Breaking news" strip across the top of every page. Only the four headline events:
+ * a new customer, a new vendor, a new card launched, a card purchased.
+ */
 
-interface NewsItem {
-  id: string
-  kind: Kind
-  icon: LucideIcon
-  title: string
-  text: string
-  when?: string
-  link?: string
+type NewsType = Extract<AlertType, 'CUSTOMER_JOINED' | 'VENDOR_JOINED' | 'CARD_CREATED' | 'CARD_SOLD'>
+
+const NEWS: Record<NewsType, { tag: string; icon: LucideIcon; headline: (a: AdminAlert) => string; accent: string; glow: string; chip: string }> = {
+  CUSTOMER_JOINED: {
+    tag: 'New customer', icon: UserPlus, headline: () => 'New customer added',
+    accent: 'from-pink-400 to-rose-600', glow: 'bg-pink-500', chip: 'text-pink-300',
+  },
+  VENDOR_JOINED: {
+    tag: 'New vendor', icon: Store, headline: (a) => (a.actionNeeded ? 'New vendor signed up — waiting for approval' : 'New vendor joined Strike'),
+    accent: 'from-violet-400 to-fuchsia-600', glow: 'bg-violet-500', chip: 'text-violet-300',
+  },
+  CARD_CREATED: {
+    tag: 'New card', icon: BadgePlus, headline: (a) => a.title.replace(/^New card · /, 'New card launched: '),
+    accent: 'from-amber-300 to-orange-600', glow: 'bg-amber-500', chip: 'text-amber-300',
+  },
+  CARD_SOLD: {
+    tag: 'Card purchased', icon: CreditCard, headline: (a) => a.title.replace(/^Card sold · /, 'Card purchased · '),
+    accent: 'from-emerald-300 to-teal-600', glow: 'bg-emerald-500', chip: 'text-emerald-300',
+  },
 }
+const isNews = (t: AlertType): t is NewsType => t in NEWS
 
-const KIND_LABEL: Record<Kind, string> = { system: 'Important', action: 'Needs action', news: 'Latest', calm: 'All good' }
-const KIND_TAG: Record<Kind, string> = {
-  system: 'bg-white text-[#e01a00]',
-  action: 'bg-amber-300 text-amber-950',
-  news: 'bg-white/20 text-white',
-  calm: 'bg-emerald-300 text-emerald-950',
-}
-
-const WAITING: { key: 'withdrawals' | 'menuChanges' | 'vendors' | 'redemptions' | 'supportChats'; one: string; many: string; hint: string; link: string; icon: LucideIcon; section: string }[] = [
-  { key: 'supportChats', one: 'customer chat is waiting for a reply', many: 'customer chats are waiting for a reply', hint: 'Customers are waiting — reply from the Support inbox.', link: '/support', icon: MessagesSquare, section: 'SEC_SUPPORT' },
-  { key: 'withdrawals', one: 'vendor withdrawal to pay', many: 'vendor withdrawals to pay', hint: 'Check the balance and mark them paid with the UTR.', link: '/withdrawals', icon: ArrowDownCircle, section: 'SEC_WITHDRAWALS' },
-  { key: 'menuChanges', one: 'menu change to approve', many: 'menu changes to approve', hint: 'Stores are waiting for their new menu to go live.', link: '/menus', icon: UtensilsCrossed, section: 'SEC_MENUS' },
-  { key: 'vendors', one: 'new vendor waiting for approval', many: 'new vendors waiting for approval', hint: 'Review their details to let them start selling.', link: '/vendors', icon: Store, section: 'SEC_VENDORS' },
-  { key: 'redemptions', one: 'redemption waiting at a store', many: 'redemptions waiting at stores', hint: 'A customer is at the counter right now.', link: '/redemptions', icon: HandCoins, section: 'SEC_REDEMPTIONS' },
-]
-
-const SLIDE_MS = 6000
+const SLIDE_MS = 7000
+const JUST_IN_MS = 15 * 60 * 1000
+const WINDOW_MS = 7 * 24 * 60 * 60 * 1000
+const MAX_STORIES = 12
 const HIDE_KEY = 'strike.newsbar.hidden'
 
-/** Long, bright "latest news" strip across the top of every page: urgent things first, then what just happened. */
+interface Story { id: string; type: NewsType; headline: string; text: string; when: string; link: string }
+
 export function NewsBar() {
   const alerts = useAlertsStore((s) => s.alerts)
-  const waiting = useAlertsStore((s) => s.waiting)
-  const status = useConsoleStatus()
   const navigate = useNavigate()
+  const [now, setNow] = useState(() => Date.now())
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
   const [hidden, setHidden] = useState(() => sessionStorage.getItem(HIDE_KEY) === '1')
-  // Clock for the 'last 24 hours' cut-off, refreshed every minute.
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 60_000); return () => window.clearInterval(t) }, [])
 
-  const items = useMemo<NewsItem[]>(() => {
-    const out: NewsItem[] = []
-    if (status.isError) {
-      out.push({ id: 'sys-down', kind: 'system', icon: ServerCrash, title: 'Server isn’t answering', text: 'Some pages may not load. It will reconnect on its own.' })
-    }
-    if (status.data?.maintenanceMode) {
-      out.push({ id: 'sys-maint', kind: 'system', icon: Construction, title: 'Apps are in maintenance mode', text: 'Customers and vendors can’t use the apps until you switch it off.', link: hasPermission('SEC_SETTINGS') ? '/settings' : undefined })
-    }
-    for (const w of WAITING) {
-      const n = Number(waiting[w.key] ?? 0)
-      if (n > 0 && hasPermission(w.section)) {
-        out.push({ id: `act-${w.key}-${n}`, kind: 'action', icon: w.icon, title: `${n} ${n === 1 ? w.one : w.many}`, text: w.hint, link: w.link })
-      }
-    }
-    const dayAgo = now - 24 * 60 * 60 * 1000
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 30_000)
+    return () => window.clearInterval(t)
+  }, [])
+
+  const stories = useMemo<Story[]>(() => {
+    const out: Story[] = []
     for (const a of alerts) {
-      if (out.filter((x) => x.kind === 'news').length >= 8) break
-      const meta = ALERT_META[a.type]
-      if (meta && !hasPermission(meta.section)) continue
-      if (new Date(a.createdAt).getTime() < dayAgo) continue
-      out.push({ id: `news-${a.id}`, kind: 'news', icon: meta?.icon ?? Radio, title: a.title, text: a.message, when: a.createdAt, link: a.link })
-    }
-    if (out.length === 0) {
-      out.push({ id: 'calm', kind: 'calm', icon: Sparkles, title: 'All caught up', text: 'Nothing needs you right now — new sales, chats and requests will appear here the moment they happen.' })
+      if (out.length >= MAX_STORIES) break
+      if (!isNews(a.type)) continue
+      if (!hasPermission(ALERT_META[a.type].section)) continue
+      if (now - new Date(a.createdAt).getTime() > WINDOW_MS) continue
+      out.push({ id: a.id, type: a.type, headline: NEWS[a.type].headline(a), text: a.message, when: a.createdAt, link: a.link })
     }
     return out
-  }, [alerts, waiting, status.isError, status.data?.maintenanceMode, now])
+  }, [alerts, now])
 
-  const count = items.length
-  const idx = i % count
-  const item = items[idx]
+  // Jump to a story the moment it breaks, with a flash.
+  const newest = stories[0]?.id ?? null
+  const [seenNewest, setSeenNewest] = useState(newest)
+  const [flash, setFlash] = useState<string | null>(null)
+  if (newest !== seenNewest) {
+    setSeenNewest(newest)
+    if (seenNewest !== null && newest) { setI(0); setFlash(newest) }
+  }
+
+  const count = stories.length
+  const idx = count ? i % count : 0
 
   useEffect(() => {
     if (paused || count < 2 || hidden) return
     const t = window.setTimeout(() => setI((n) => (n + 1) % count), SLIDE_MS)
     return () => window.clearTimeout(t)
   }, [paused, count, hidden, idx])
-
-  const urgent = items.filter((x) => x.kind === 'system' || x.kind === 'action').length
 
   const hide = () => { sessionStorage.setItem(HIDE_KEY, '1'); setHidden(true) }
   const show = () => { sessionStorage.removeItem(HIDE_KEY); setHidden(false) }
@@ -103,87 +93,146 @@ export function NewsBar() {
     return (
       <div className="relative z-20 flex justify-end px-4 pt-2 sm:px-6">
         <motion.button type="button" onClick={show} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
-          className="news-flow inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ff6a00] via-[#ff2d55] to-[#8b5cf6] px-3 py-1 text-[11px] font-semibold text-white shadow-md shadow-[#ff2d55]/25">
-          <Megaphone className="h-3.5 w-3.5" /> Show news{urgent > 0 && <span className="rounded-full bg-white px-1.5 text-[10px] text-[#e01a00]">{urgent}</span>}
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#0b0c10] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-md ring-1 ring-red-500/40">
+          <span className="relative flex h-2 w-2"><span className="absolute inset-0 animate-ping rounded-full bg-red-500" /><span className="relative h-2 w-2 rounded-full bg-red-500" /></span>
+          Breaking news{count > 0 && <span className="rounded-full bg-red-600 px-1.5 text-[10px]">{count}</span>}
         </motion.button>
       </div>
     )
   }
 
-  const Icon = item.icon
-  const open = () => { if (item.link) void navigate({ to: item.link }) }
+  const story = stories[idx]
+  const meta = story ? NEWS[story.type] : null
+  const Icon = meta?.icon ?? Radio
+  const fresh = story ? now - new Date(story.when).getTime() < JUST_IN_MS : false
+  const open = () => { if (story) void navigate({ to: story.link }) }
 
   return (
     <div className="relative z-20 px-4 pt-3 sm:px-6">
-      <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}
-        onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
-        className={cn('news-flow relative overflow-hidden rounded-2xl bg-gradient-to-r text-white shadow-lg',
-          item.kind === 'system' ? 'from-[#e01a00] via-[#ff2d55] to-[#ff6a00] shadow-[#e01a00]/30'
-            : item.kind === 'calm' ? 'from-[#00b894] via-[#0ea5e9] to-[#8b5cf6] shadow-[#0ea5e9]/25'
-              : 'from-[#ff6a00] via-[#ff2d55] to-[#8b5cf6] shadow-[#ff2d55]/25')}
-        role="region" aria-label="Latest news" aria-live="polite">
-        {/* Light: moving shine + soft glows */}
-        <span className="news-shine pointer-events-none absolute inset-y-0 -left-1/3 w-1/3" aria-hidden />
-        <span className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-white/20 blur-2xl" aria-hidden />
-        <span className="pointer-events-none absolute -bottom-20 left-1/4 h-32 w-56 rounded-full bg-yellow-200/20 blur-2xl" aria-hidden />
-
-        <div className="relative flex items-center gap-2 px-2.5 py-2 sm:gap-3 sm:px-3">
-          {/* Badge */}
-          <span className="hidden shrink-0 items-center gap-1.5 rounded-xl bg-black/20 px-2 py-1.5 backdrop-blur-sm sm:flex">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inset-0 animate-ping rounded-full bg-white/80" />
-              <span className="relative h-2 w-2 rounded-full bg-white" />
-            </span>
-            <Megaphone className="h-4 w-4" />
-            <span className="hidden text-[11px] font-bold uppercase tracking-[0.14em] sm:inline">News</span>
-          </span>
-
-          {/* Story */}
-          <button type="button" onClick={open} disabled={!item.link}
-            className={cn('relative h-12 min-w-0 flex-1 overflow-hidden text-left sm:h-11', item.link && 'cursor-pointer')}>
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div key={item.id} initial={{ y: 28, opacity: 0, filter: 'blur(4px)' }} animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
-                exit={{ y: -28, opacity: 0, filter: 'blur(4px)' }} transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-                className="absolute inset-0 flex items-center gap-2.5">
-                <motion.span animate={{ rotate: [0, -8, 8, 0] }} transition={{ duration: 0.6, delay: 0.15 }}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/20 ring-1 ring-white/30">
-                  <Icon className="h-[18px] w-[18px]" />
-                </motion.span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2">
-                    <span className={cn('hidden shrink-0 rounded-full px-1.5 py-px text-[9px] font-bold uppercase tracking-wider sm:inline', KIND_TAG[item.kind])}>{KIND_LABEL[item.kind]}</span>
-                    <span className="line-clamp-2 text-[13px] font-semibold leading-snug sm:line-clamp-none sm:truncate sm:text-sm">{item.title}</span>
-                    {item.when && <span className="hidden shrink-0 text-[11px] text-white/75 md:inline">· {formatRelative(item.when)}</span>}
-                  </span>
-                  <span className="hidden truncate text-xs text-white/85 sm:block">{item.text}</span>
-                </span>
-              </motion.div>
-            </AnimatePresence>
-          </button>
-
-          {/* Controls */}
-          <div className="flex shrink-0 items-center gap-0.5">
-            {count > 1 && (
-              <>
-                <button type="button" onClick={() => setI((n) => (n - 1 + count) % count)} aria-label="Previous news"
-                  className="hidden h-7 w-7 items-center justify-center rounded-lg hover:bg-white/15 sm:flex"><ChevronLeft className="h-4 w-4" /></button>
-                <span className="hidden min-w-[2.5rem] text-center text-[11px] font-semibold tabular-nums text-white/90 sm:inline">{idx + 1}/{count}</span>
-                <button type="button" onClick={() => setI((n) => (n + 1) % count)} aria-label="Next news"
-                  className="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-white/15"><ChevronRight className="h-4 w-4" /></button>
-              </>
+      {/* Animated rainbow edge */}
+      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
+        className="news-edge rounded-2xl p-[1.5px] shadow-[0_10px_30px_-12px_rgba(224,26,0,0.55)]">
+        <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
+          className="relative overflow-hidden rounded-[15px] bg-gradient-to-r from-[#120607] via-[#1d0a0c] to-[#0e0a1a] text-white"
+          role="region" aria-label="Breaking news" aria-live="polite">
+          {/* Light */}
+          <span className="news-shine pointer-events-none absolute inset-y-0 -left-1/3 w-1/3" aria-hidden />
+          {meta && <motion.span key={story!.type} initial={{ opacity: 0 }} animate={{ opacity: 0.45 }} transition={{ duration: 0.8 }}
+            className={cn('pointer-events-none absolute -left-10 -top-12 h-36 w-72 rounded-full blur-3xl', meta.glow)} aria-hidden />}
+          <span className="pointer-events-none absolute -right-16 -bottom-16 h-36 w-64 rounded-full bg-[#ff6a00]/25 blur-3xl" aria-hidden />
+          <span className="auth-grid pointer-events-none absolute inset-0 opacity-30" aria-hidden />
+          <AnimatePresence>
+            {flash && flash === story?.id && (
+              <motion.span key={flash} initial={{ opacity: 0.7 }} animate={{ opacity: 0 }} transition={{ duration: 1.2 }}
+                className="pointer-events-none absolute inset-0 bg-white" aria-hidden />
             )}
-            <button type="button" onClick={hide} aria-label="Hide news for now" title="Hide for now"
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-white/80 hover:bg-white/15 hover:text-white"><X className="h-4 w-4" /></button>
-          </div>
-        </div>
+          </AnimatePresence>
 
-        {/* Time left on this story */}
-        {count > 1 && (
-          <span className="absolute inset-x-0 bottom-0 h-[3px] bg-black/15" aria-hidden>
-            <motion.span key={`${item.id}-${paused}`} className="block h-full origin-left bg-white/80"
-              initial={{ scaleX: 0 }} animate={{ scaleX: paused ? 0 : 1 }} transition={{ duration: paused ? 0 : SLIDE_MS / 1000, ease: 'linear' }} />
-          </span>
-        )}
+          <div className="relative flex items-stretch">
+            {/* BREAKING slab */}
+            <div className="news-slab relative flex shrink-0 items-center gap-1.5 bg-gradient-to-br from-[#ff2d2d] via-[#e01a00] to-[#b00000] py-2 pl-2.5 pr-5 sm:gap-2 sm:pl-3 sm:pr-8">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="absolute inset-0 animate-ping rounded-full bg-white/90" />
+                <span className="relative h-2.5 w-2.5 rounded-full bg-white" />
+              </span>
+              <Zap className="h-4 w-4 fill-yellow-300 text-yellow-300 sm:hidden" />
+              <span className="hidden leading-none sm:block">
+                <span className="block text-xs font-black uppercase tracking-[0.2em]">Breaking</span>
+                <span className="mt-0.5 block text-[9px] font-semibold uppercase tracking-[0.3em] text-white/80">News</span>
+              </span>
+            </div>
+
+            {/* Headline */}
+            <button type="button" onClick={open} disabled={!story}
+              className="relative min-h-[3.5rem] min-w-0 flex-1 overflow-hidden px-2 text-left sm:px-3">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {story && meta ? (
+                  <motion.div key={story.id} initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -30, opacity: 0 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                    className="absolute inset-0 flex items-center gap-2.5 px-2 sm:px-3">
+                    <motion.span initial={{ scale: 0.4, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 14, delay: 0.1 }}
+                      className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br shadow-lg', meta.accent)}>
+                      <Icon className="h-[18px] w-[18px] text-white" />
+                    </motion.span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        {fresh && (
+                          <>
+                            <span className="news-blink h-2 w-2 shrink-0 rounded-full bg-yellow-300 sm:hidden" aria-label="Just in" />
+                            <span className="news-blink hidden shrink-0 rounded bg-yellow-300 px-1.5 py-px text-[9px] font-black uppercase tracking-wider text-black sm:inline">Just in</span>
+                          </>
+                        )}
+                        <span className={cn('hidden shrink-0 rounded-full bg-white/10 px-2 py-px text-[10px] font-bold uppercase tracking-wider sm:inline', meta.chip)}>{meta.tag}</span>
+                        <span className="min-w-0 overflow-hidden whitespace-nowrap text-[13px] font-bold sm:text-[15px]">
+                          {story.headline.split(' ').map((w, n) => (
+                            <motion.span key={n} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + n * 0.04 }} className="inline-block whitespace-pre">
+                              {w}{' '}
+                            </motion.span>
+                          ))}
+                        </span>
+                      </span>
+                      <span className="mt-0.5 block truncate text-[11px] text-white/65 sm:text-xs">
+                        {story.text}<span className="text-white/40"> · {formatRelative(story.when)}</span>
+                      </span>
+                    </span>
+                  </motion.div>
+                ) : (
+                  <motion.div key="quiet" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 flex items-center gap-2.5 px-2 sm:px-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10"><Radio className="h-[18px] w-[18px] text-white/80" /></span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-bold">No breaking news yet</span>
+                      <span className="block truncate text-[11px] text-white/60 sm:text-xs">New customers, new vendors, new cards and card purchases will flash here live.</span>
+                    </span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </button>
+
+            {/* Controls */}
+            <div className="relative flex shrink-0 items-center gap-0.5 pr-2">
+              {count > 1 && (
+                <>
+                  <button type="button" onClick={() => setI((n) => (n - 1 + count) % count)} aria-label="Previous story"
+                    className="hidden h-7 w-7 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 sm:flex"><ChevronLeft className="h-4 w-4" /></button>
+                  <span className="hidden min-w-[2.5rem] text-center text-[11px] font-semibold tabular-nums text-white/70 sm:inline">{idx + 1}/{count}</span>
+                  <button type="button" onClick={() => setI((n) => (n + 1) % count)} aria-label="Next story"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg text-white/80 hover:bg-white/10"><ChevronRight className="h-4 w-4" /></button>
+                </>
+              )}
+              <button type="button" onClick={hide} aria-label="Hide breaking news" title="Hide for now"
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white"><X className="h-4 w-4" /></button>
+            </div>
+          </div>
+
+          {/* TV-style crawl of every headline */}
+          {count > 1 && (
+            <div className="relative flex h-6 items-center overflow-hidden border-t border-white/10 bg-black/30 text-[11px]">
+              <span className="relative z-10 flex h-full shrink-0 items-center bg-[#ff6a00] px-2 text-[9px] font-black uppercase tracking-[0.2em] text-white">Latest</span>
+              <div className="news-crawl flex shrink-0 whitespace-nowrap" style={{ animationDuration: `${Math.max(25, count * 7)}s`, animationPlayState: paused ? 'paused' : 'running' }}>
+                {[0, 1].map((copy) => (
+                  <span key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
+                    {stories.map((s) => (
+                      <span key={`${copy}-${s.id}`} className="flex items-center gap-2 px-4 text-white/80">
+                        <span className={cn('h-1.5 w-1.5 rotate-45', NEWS[s.type].glow)} />
+                        <b className="font-semibold text-white">{s.headline}</b>
+                        <span className="text-white/60">{s.text}</span>
+                        <span className="text-white/40">{formatRelative(s.when)}</span>
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Time left on this story */}
+          {count > 1 && (
+            <span className="absolute inset-x-0 top-0 h-[2px]" aria-hidden>
+              <motion.span key={`${story?.id}-${paused}`} className="block h-full origin-left bg-gradient-to-r from-yellow-300 via-[#ff6a00] to-[#ff2d55]"
+                initial={{ scaleX: 0 }} animate={{ scaleX: paused ? 0 : 1 }} transition={{ duration: paused ? 0 : SLIDE_MS / 1000, ease: 'linear' }} />
+            </span>
+          )}
+        </div>
       </motion.div>
     </div>
   )

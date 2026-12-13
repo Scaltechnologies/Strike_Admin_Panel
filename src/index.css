@@ -370,12 +370,21 @@
   background-size: 18px 18px;
 }
 
-/* ── News bar: slowly flowing gradient + a light sweep ── */
-.news-flow { background-size: 220% 220%; animation: news-flow 9s ease-in-out infinite; }
-@keyframes news-flow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+/* ── Breaking-news bar ── */
+.news-edge {
+  background: linear-gradient(90deg, #ff2d2d, #ff6a00, #ffd400, #ff2d55, #8b5cf6, #ff2d2d);
+  background-size: 300% 100%;
+  animation: news-edge 6s linear infinite;
+}
+@keyframes news-edge { to { background-position: 300% 0; } }
 .news-shine {
-  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
-  animation: news-shine 5.5s ease-in-out infinite;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.12) 50%, transparent 100%);
+  animation: news-shine 6s ease-in-out infinite;
 }
 @keyframes news-shine { 0% { transform: translateX(0); } 55%, 100% { transform: translateX(420%); } }
-@media (prefers-reduced-motion: reduce) { .news-flow, .news-shine { animation: none; } }
+.news-slab { clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+.news-blink { animation: news-blink 1.2s ease-in-out infinite; }
+@keyframes news-blink { 50% { opacity: 0.35; transform: scale(0.92); } }
+.news-crawl { animation: news-crawl linear infinite; }
+@keyframes news-crawl { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .news-edge, .news-shine, .news-blink, .news-crawl { animation: none; } }
