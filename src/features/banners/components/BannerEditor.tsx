@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { cn } from '@/lib/utils'
 import { apiMessage, useSaveBanner, type BannerDraft } from '../api/banner-studio.api'
 import type { BannerResponse } from '../types/banner.types'
+import { BannerSizeGuide, SafeAreaOverlay } from './BannerSizeGuide'
 import { APP_RATIO, IDEAL_SIZE, addDays, checkImage, indiaToday, type ImageCheck } from '../utils/banner-meta'
 
 const INPUT = 'block w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none transition-shadow focus:ring-2 focus:ring-ring'
@@ -34,6 +35,7 @@ function EditorBody({ banner, onClose, onPush }: { banner?: BannerResponse | nul
   const [check, setCheck] = useState<ImageCheck | null>(null)
   const [push, setPush] = useState(false)
   const [drag, setDrag] = useState(false)
+  const [safeArea, setSafeArea] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const save = useSaveBanner()
@@ -87,6 +89,7 @@ function EditorBody({ banner, onClose, onPush }: { banner?: BannerResponse | nul
           {preview ? (
             <>
               <img src={preview} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              {safeArea && <SafeAreaOverlay />}
               <span className="absolute inset-0 flex items-center justify-center bg-black/0 text-sm font-semibold text-white opacity-0 transition-all group-hover:bg-black/40 group-hover:opacity-100">
                 <Upload className="mr-2 h-4 w-4" /> Change image
               </span>
@@ -96,10 +99,12 @@ function EditorBody({ banner, onClose, onPush }: { banner?: BannerResponse | nul
             <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground">
               <motion.span animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 2 }}><ImagePlus className="h-8 w-8" /></motion.span>
               <span className="text-sm font-medium text-foreground">Drop an image here, or click to choose</span>
-              <span className="text-xs">Best size {IDEAL_SIZE.w} × {IDEAL_SIZE.h} px (wide, 2.2 : 1) · JPG, PNG or WebP · up to 15 MB</span>
+              <span className="rounded-full bg-gradient-to-r from-[#ff6a00] to-[#e01a00] px-3 py-1 text-xs font-semibold text-white shadow">Exact size {IDEAL_SIZE.w} × {IDEAL_SIZE.h} px</span>
+              <span className="text-xs">Wide 2.2 : 1 · JPG, PNG or WebP · up to 15 MB</span>
             </span>
           )}
         </div>
+        <div className="mt-2"><BannerSizeGuide safeArea={safeArea} onToggleSafeArea={() => setSafeArea((v) => !v)} /></div>
         <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
         <AnimatePresence>
           {check && (

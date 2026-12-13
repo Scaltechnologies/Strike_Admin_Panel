@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { Sidebar } from '@/components/layout/sidebar/Sidebar'
 import { MobileSidebar } from '@/components/layout/sidebar/MobileSidebar'
 import { Header } from '@/components/layout/header/Header'
+import { NewsBar } from '@/components/layout/header/NewsBar'
 import { TopLoadingBar } from '@/components/layout/TopLoadingBar'
 import { AlertsWatcher } from '@/features/alerts/AlertsWatcher'
 import { KeyboardShortcuts } from '@/components/layout/console/KeyboardShortcuts'
@@ -30,6 +31,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(0,0,0,0.045)_1px,transparent_0)] [background-size:22px_22px] dark:bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.035)_1px,transparent_0)]" />
         </div>
         <Header />
+        <NewsBar />
         <main id="main-content" className="relative flex-1 overflow-y-auto" tabIndex={-1}>
           {/* Fade only: a transform here would trap the pages' fixed drawers and dialogs inside this box. */}
           <motion.div key={path} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25, ease: "easeOut" }}>

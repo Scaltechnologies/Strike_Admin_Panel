@@ -9,7 +9,7 @@ import { BannerEditor } from './components/BannerEditor'
 import { PushComposer } from './components/PushComposer'
 import { PhonePreview } from './components/PhonePreview'
 import type { BannerResponse } from './types/banner.types'
-import { addDays, bannerState, dayLabel, indiaToday, showsOn } from './utils/banner-meta'
+import { IDEAL_SIZE, addDays, bannerState, dayLabel, indiaToday, showsOn } from './utils/banner-meta'
 
 function HeaderStat({ icon: Icon, label, value, hint, tone }: { icon: LucideIcon; label: string; value: number | undefined; hint?: string; tone: string }) {
   return (
@@ -67,6 +67,7 @@ export function BannersPage() {
               <div>
                 <h1 className="text-2xl font-bold tracking-tight">Banners</h1>
                 <p className="mt-1 max-w-xl text-sm text-white/60">The pictures that slide along the top of the customer app’s home screen. Plan them by date, drag them into order and preview exactly what customers see.</p>
+                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/85"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#ff6a00]" />Banner size: {IDEAL_SIZE.w} × {IDEAL_SIZE.h} px · 2.2 : 1</span>
               </div>
             </div>
             <div className="flex gap-2">
@@ -106,7 +107,7 @@ export function BannersPage() {
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border py-16 text-center">
               <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-fuchsia-500/10 text-fuchsia-600"><GalleryHorizontalEnd className="h-7 w-7" /></span>
               <p className="text-sm font-semibold text-foreground">No banners yet</p>
-              <p className="max-w-sm text-xs text-muted-foreground">Add a wide picture (about 1320 × 600) to show at the top of the customer app.</p>
+              <p className="max-w-sm text-xs text-muted-foreground">Add a wide picture (exactly {IDEAL_SIZE.w} × {IDEAL_SIZE.h} px) to show at the top of the customer app.</p>
               <button type="button" onClick={() => setEditing(null)} className="mt-1 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"><Plus className="h-4 w-4" /> Add the first banner</button>
             </motion.div>
           ) : (

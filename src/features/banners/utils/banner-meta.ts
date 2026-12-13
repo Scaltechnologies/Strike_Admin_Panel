@@ -3,6 +3,49 @@ import type { BannerResponse } from '../types/banner.types'
 /** The shape the customer app draws banners in (width ÷ height). */
 export const APP_RATIO = 2.2
 export const IDEAL_SIZE = { w: 1320, h: 600 }
+/** Smallest picture that still looks sharp on a phone (same 2.2 : 1 shape). */
+export const MIN_SIZE = { w: 880, h: 400 }
+/** Best file size for quick loading on mobile data. */
+export const BEST_MAX_KB = 500
+/**
+ * Area that is always clearly visible in the app — as fractions of the picture.
+ * The app rounds the corners and draws the slide dots along the bottom, so keep
+ * text, prices and logos inside this box.
+ */
+export const SAFE_AREA = { x: 0.07, top: 0.1, bottom: 0.18 }
+
+/** Downloads a 1320 × 600 PNG guide designers can draw on top of. */
+export function downloadBannerTemplate(): void {
+  const { w, h } = IDEAL_SIZE
+  const c = document.createElement('canvas')
+  c.width = w; c.height = h
+  const g = c.getContext('2d')
+  if (!g) return
+  const bg = g.createLinearGradient(0, 0, w, h)
+  bg.addColorStop(0, '#ff6a00'); bg.addColorStop(1, '#e01a00')
+  g.fillStyle = bg; g.fillRect(0, 0, w, h)
+  // Rounded-corner hint
+  g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 4
+  g.beginPath(); g.roundRect(2, 2, w - 4, h - 4, 48); g.stroke()
+  // Safe area
+  const sx = w * SAFE_AREA.x, sy = h * SAFE_AREA.top
+  const sw = w - sx * 2, sh = h - sy - h * SAFE_AREA.bottom
+  g.setLineDash([18, 12]); g.strokeStyle = '#ffffff'; g.lineWidth = 4
+  g.strokeRect(sx, sy, sw, sh); g.setLineDash([])
+  // Dots zone
+  g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(0, h - h * SAFE_AREA.bottom, w, h * SAFE_AREA.bottom)
+  g.fillStyle = '#ffffff'
+  for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(w / 2 - 36 + i * 24, h - 30, i === 0 ? 8 : 6, 0, Math.PI * 2); g.fill() }
+  g.textAlign = 'center'; g.fillStyle = '#ffffff'
+  g.font = 'bold 64px system-ui, sans-serif'; g.fillText('STRIKE BANNER · 1320 × 600 px', w / 2, h / 2 - 20)
+  g.font = '32px system-ui, sans-serif'; g.fillText('Keep text, prices and logos inside the dashed box', w / 2, h / 2 + 40)
+  g.font = '26px system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,0.85)'
+  g.fillText('Bottom strip: slide dots sit here — background only', w / 2, h - h * SAFE_AREA.bottom + 40)
+  const a = document.createElement('a')
+  a.download = 'strike-banner-template-1320x600.png'
+  a.href = c.toDataURL('image/png')
+  a.click()
+}
 
 export type BannerState = 'LIVE' | 'SCHEDULED' | 'ENDED' | 'OFF'
 
@@ -79,9 +122,9 @@ export function checkImage(width: number, height: number, bytes: number): ImageC
   let level: ImageCheck['level'] = 'good'
   if (off > 0.25) { level = 'bad'; notes.push(`It's ${ratio >= APP_RATIO ? 'much wider' : 'much taller'} than the app's banner shape — a lot will be cut off.`) }
   else if (off > 0.08) { level = 'ok'; notes.push('A little will be cut off the edges to fit the app’s shape.') }
-  if (width < 800) { level = 'bad'; notes.push('It’s small — it may look blurry on phones.') }
+  if (width < MIN_SIZE.w) { level = 'bad'; notes.push('It’s small — it may look blurry on phones.') }
   else if (width < IDEAL_SIZE.w) { if (level === 'good') level = 'ok'; notes.push(`Fine, but ${IDEAL_SIZE.w} px wide looks sharper.`) }
-  if (bytes > 2_000_000) { if (level === 'good') level = 'ok'; notes.push('It’s a large file — it may load slowly on mobile data.') }
+  if (bytes > 2_000_000) { if (level === 'good') level = 'ok'; notes.push(`It’s a large file — under ${BEST_MAX_KB} KB loads fastest on mobile data.`) }
   if (notes.length === 0) notes.push('Perfect fit for the app.')
   return { width, height, sizeKb: Math.round(bytes / 1024), ratio, level, notes }
 }
