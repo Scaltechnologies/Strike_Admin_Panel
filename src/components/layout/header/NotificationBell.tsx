@@ -84,7 +84,7 @@ export function NotificationBell() {
         {open && (
           <motion.div initial={{ opacity: 0, scale: 0.96, y: -6 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, y: -6 }}
             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-            className="absolute right-0 top-10 z-50 flex max-h-[min(640px,calc(100vh-80px))] w-[400px] max-w-[calc(100vw-24px)] origin-top-right flex-col overflow-hidden rounded-2xl border border-border bg-popover shadow-2xl"
+            className="fixed inset-x-3 top-[4.25rem] z-50 flex max-h-[calc(100dvh-5.5rem)] origin-top sm:absolute sm:inset-x-auto sm:right-0 sm:top-10 sm:max-h-[min(640px,calc(100vh-80px))] sm:w-[400px] sm:origin-top-right flex-col overflow-hidden rounded-2xl border border-border bg-popover shadow-2xl"
             role="dialog" aria-label="Notifications">
             <div className="relative shrink-0 overflow-hidden bg-[#0b0c10] px-4 pb-3 pt-4 text-white">
               <div className="auth-aurora pointer-events-none absolute inset-0 opacity-60" aria-hidden><span /><span /><span /></div>

@@ -39,7 +39,7 @@ function QuickAdd() {
         {open && (
           <motion.div role="menu" initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.97 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 top-11 z-50 w-72 rounded-2xl border border-border bg-popover p-1.5 shadow-2xl">
+            className="fixed inset-x-3 top-[4.25rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl border border-border bg-popover p-1.5 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:max-h-none sm:w-72">
             {items.map((q, i) => (
               <motion.div key={q.label} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.025 }}>
                 <Link to={q.to} search={q.search} role="menuitem" onClick={() => setOpen(false)}
