@@ -13,6 +13,7 @@ import { ActionCenterCard } from './components/ActionCenterCard'
 import { LiveActivityCard } from './components/LiveActivityCard'
 import { RecentSignupsCard } from './components/RecentSignupsCard'
 import { staggerContainer, toNumber } from './utils/dashboard-format'
+import { WeatherCard } from '@/features/weather/WeatherCard'
 
 export function DashboardPage() {
   const dashboard = useDashboard()
@@ -53,6 +54,8 @@ export function DashboardPage() {
       )}
 
       <KpiGrid data={data} monthly={revenue.data?.monthly} loading={dashboard.isLoading} />
+
+      <WeatherCard />
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
         <div className="xl:col-span-2">

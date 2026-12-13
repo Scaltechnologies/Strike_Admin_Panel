@@ -388,3 +388,20 @@
 .news-crawl { animation: news-crawl linear infinite; }
 @keyframes news-crawl { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .news-edge, .news-shine, .news-blink, .news-crawl { animation: none; } }
+
+/* ── Weather sky ── */
+.wx-spin { animation: wx-spin 40s linear infinite; }
+@keyframes wx-spin { to { transform: rotate(360deg); } }
+.wx-pulse { animation: wx-pulse 4s ease-in-out infinite; }
+@keyframes wx-pulse { 50% { transform: translate(-50%, -50%) scale(1.08); } }
+.wx-drift { animation: wx-drift 50s linear infinite; }
+@keyframes wx-drift { from { transform: translateX(0); } to { transform: translateX(170vw); } }
+.wx-rain { animation: wx-rain 0.8s linear infinite; }
+@keyframes wx-rain { from { transform: translate(0, 0) rotate(12deg); } to { transform: translate(-60px, 520px) rotate(12deg); } }
+.wx-snow { animation: wx-snow 8s linear infinite; }
+@keyframes wx-snow { from { transform: translate(0, 0); } 50% { transform: translate(14px, 260px); } to { transform: translate(-8px, 520px); } }
+.wx-twinkle { animation: wx-twinkle 3s ease-in-out infinite; }
+@keyframes wx-twinkle { 50% { opacity: 0.2; transform: scale(0.6); } }
+.wx-flash { opacity: 0; animation: wx-flash 7s linear infinite; }
+@keyframes wx-flash { 0%, 89%, 93%, 100% { opacity: 0; } 90% { opacity: 0.55; } 91% { opacity: 0.1; } 92% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .wx-spin, .wx-pulse, .wx-drift, .wx-rain, .wx-snow, .wx-twinkle, .wx-flash { animation: none; } }

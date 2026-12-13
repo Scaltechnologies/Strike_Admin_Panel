@@ -9,6 +9,7 @@ import { navItemForPath } from '@/core/navigation/sidebar'
 import { ICON_MAP } from '../sidebar/nav-meta'
 import { PAYMENT_LABEL, useConsoleStatus } from '../console/useConsoleStatus'
 import { QUICK_ACTIONS } from '../console/quick-actions'
+import { WeatherPill } from '@/features/weather/WeatherPill'
 import { GlobalSearch } from './GlobalSearch'
 import { NotificationBell } from './NotificationBell'
 import { ProfileMenu } from './ProfileMenu'
@@ -121,6 +122,7 @@ export function Header() {
       </AnimatePresence>
 
       <div className="flex shrink-0 items-center gap-1.5">
+        <WeatherPill />
         <StatusPills />
         <GlobalSearch />
         <QuickAdd />
