@@ -12,7 +12,6 @@ import { QUICK_ACTIONS } from '../console/quick-actions'
 import { GlobalSearch } from './GlobalSearch'
 import { NotificationBell } from './NotificationBell'
 import { ProfileMenu } from './ProfileMenu'
-import { ActivityTicker } from './ActivityTicker'
 
 
 function QuickAdd() {
@@ -122,7 +121,6 @@ export function Header() {
       </AnimatePresence>
 
       <div className="flex shrink-0 items-center gap-1.5">
-        <ActivityTicker />
         <StatusPills />
         <GlobalSearch />
         <QuickAdd />
