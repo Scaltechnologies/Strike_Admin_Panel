@@ -1,47 +1,94 @@
 /* Shared by the startup splash and BrandLoader. */
 .strike-loader {
+  position: relative;
   width: 120px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  aspect-ratio: 1.26;
+  container-type: inline-size;
+  font-family: system-ui, sans-serif;
 }
 
-.strike-loader img {
-  width: 60%;
+.strike-loader::before,
+.strike-loader::after,
+.strike-loader-card {
+  position: absolute;
+  inset: 19% 0 auto;
+  aspect-ratio: 400 / 252;
+  border-radius: 9cqw;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 22%), 0 6px 14px rgb(20 12 6 / 16%);
+}
+
+.strike-loader::before,
+.strike-loader::after {
+  content: '';
+  transform-origin: center bottom;
+  transform: var(--fan);
+}
+
+.strike-loader::before {
+  background: linear-gradient(125deg, #ffda53, var(--bolt-orange, #ff6a00));
+  --fan: translateX(-10%) rotate(-13deg);
+}
+
+.strike-loader::after {
+  background: linear-gradient(125deg, #ff7935, var(--bolt-red, #e01a00));
+  --fan: translateX(10%) rotate(13deg);
+}
+
+.strike-loader-card {
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 8%;
+  box-sizing: border-box;
+  color: white;
+  background:
+    repeating-radial-gradient(ellipse at 110% 135%, transparent 0 5%, rgb(255 255 255 / 8%) 5.2% 5.6%),
+    linear-gradient(130deg, #393940, #111116 70%);
+  font-size: 11cqw;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: translateY(12%);
+}
+
+.strike-loader-card img {
+  width: 22%;
   aspect-ratio: 1;
   object-fit: contain;
-  filter: drop-shadow(0 6px 12px rgb(255 106 0 / 24%));
 }
 
-.strike-meter {
-  display: flex;
-  width: 80%;
-  margin-top: 16%;
-  gap: 5%;
-  transform: skewX(-24deg);
+.strike-loader-card::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  bottom: 15%;
+  width: 20%;
+  height: 23%;
+  border-radius: 3cqw;
+  background:
+    linear-gradient(90deg, transparent 47%, #af741c 50%, transparent 53%),
+    repeating-linear-gradient(transparent 0 29%, #af741c 30% 33%),
+    linear-gradient(120deg, #fff1af, #e6a52a);
 }
-
-.strike-meter span {
-  flex: 1;
-  aspect-ratio: 2;
-  border-radius: 2px;
-  background: var(--bolt-orange, #ff6a00);
-}
-
-.strike-meter span:first-child { background: var(--bolt-yellow, #ffc400); }
-.strike-meter span:nth-child(2) { background: #ff9800; }
-.strike-meter span:nth-child(4) { background: #f34100; }
-.strike-meter span:last-child { background: var(--bolt-red, #e01a00); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .strike-meter span { animation: strike-pulse 1.4s ease-in-out infinite; }
-  .strike-meter span:nth-child(2) { animation-delay: 100ms; }
-  .strike-meter span:nth-child(3) { animation-delay: 200ms; }
-  .strike-meter span:nth-child(4) { animation-delay: 300ms; }
-  .strike-meter span:nth-child(5) { animation-delay: 400ms; }
+  .strike-loader::before,
+  .strike-loader::after {
+    animation: strike-deal 1.8s ease-in-out infinite;
+  }
+
+  .strike-loader-card {
+    animation: strike-lift 1.8s ease-in-out infinite;
+  }
 }
 
-@keyframes strike-pulse {
-  0%, 60%, 100% { opacity: 0.35; transform: scaleY(0.75); }
-  30% { opacity: 1; transform: scaleY(1.35); }
+@keyframes strike-deal {
+  0%, 100% { transform: translateY(-6%) rotate(0deg); }
+  40%, 60% { transform: var(--fan); }
+}
+
+@keyframes strike-lift {
+  0%, 100% { transform: translateY(2%); }
+  40%, 60% { transform: translateY(12%); }
 }
